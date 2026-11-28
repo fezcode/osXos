@@ -126,6 +126,25 @@ public sealed class FakeTaskbar : ITaskbarController
 }
 
 /// <summary>Records keeper starts and stops without launching anything.</summary>
+public sealed class FakeGameBoost : IGameBoostProcess
+{
+    public bool IsRunning { get; private set; }
+    public List<string> Started { get; } = new();
+    public int Stops { get; private set; }
+
+    public void Start(string exe)
+    {
+        Started.Add(exe);
+        IsRunning = true;
+    }
+
+    public void Stop()
+    {
+        Stops++;
+        IsRunning = false;
+    }
+}
+
 public sealed class FakeKeeper : ITaskbarKeeperProcess
 {
     public bool IsRunning { get; private set; }

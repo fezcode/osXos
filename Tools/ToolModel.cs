@@ -25,6 +25,7 @@ public enum ToolCategory
     Packages,
     Services,
     AI,
+    Gaming,
 }
 
 /// <summary>One numbered step on a tool window's Explain stage.</summary>

@@ -20,6 +20,13 @@ sealed class Program
             return;
         }
 
+        // Game Boost's keeper: no window, adjusts priorities while games run until told to stop.
+        if (OperatingSystem.IsWindows() && args.Contains(Tools.Windows.GameBoostKeeper.Argument))
+        {
+            Tools.Windows.WindowsGameBoostProcess.RunHere();
+            return;
+        }
+
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

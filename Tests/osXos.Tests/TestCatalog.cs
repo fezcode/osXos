@@ -18,7 +18,8 @@ public static class TestCatalog
         IWindowsAppearance? appearance = null,
         IUserRegistry? userRegistry = null,
         ITaskbarController? taskbar = null,
-        ITaskbarKeeperProcess? keeper = null)
+        ITaskbarKeeperProcess? keeper = null,
+        IGameBoostProcess? gameBoost = null)
     {
         runner ??= new FakeRunner();
         return ToolCatalog.Windows(
@@ -31,6 +32,7 @@ public static class TestCatalog
             appearance ?? new FakeWindowsAppearance(),
             userRegistry ?? new FakeUserRegistry(),
             taskbar ?? new FakeTaskbar(),
-            keeper ?? new FakeKeeper());
+            keeper ?? new FakeKeeper(),
+            gameBoost ?? new FakeGameBoost());
     }
 }

@@ -91,9 +91,10 @@ public class CatalogTests
 
     [Theory]
     [MemberData(nameof(AllPlatforms))]
-    public void Every_platform_defines_seven_categories(OSKind os)
+    public void Every_platform_defines_its_categories(OSKind os)
     {
-        Assert.Equal(7, CategoryCatalog.For(os).Count);
+        // Windows has an eighth, Gaming; the others have no gaming tools to fill one.
+        Assert.Equal(os == OSKind.Windows ? 8 : 7, CategoryCatalog.For(os).Count);
         Assert.All(CategoryCatalog.For(os), c =>
         {
             Assert.False(string.IsNullOrWhiteSpace(c.Name));

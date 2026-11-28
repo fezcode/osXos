@@ -19,6 +19,7 @@ public static class CategoryCatalog
                 new(ToolCategory.Maintenance, "Maintenance", "IconMaintenance"),
                 new(ToolCategory.Shell, "Explorer & Shell", "IconShell"),
                 new(ToolCategory.System, "System", "IconSystem"),
+                new(ToolCategory.Gaming, "Gaming", "IconPlay"),
                 new(ToolCategory.Network, "Network", "IconNetwork"),
                 new(ToolCategory.Privacy, "Privacy", "IconPrivacy"),
                 new(ToolCategory.Developer, "Developer", "IconDeveloper"),

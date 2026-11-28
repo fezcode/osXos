@@ -31,8 +31,10 @@ public class SweepToolTests
     {
         yield return DeveloperCaches.For(os);
         yield return BrowserCaches.For(os);
+        yield return AppCaches.ChatApps(os);
         if (os == OSKind.Windows)
         {
+            yield return AppCaches.GameLaunchers;
             yield return PlatformSweeps.ShaderCaches;
             yield return PlatformSweeps.CrashReports;
         }

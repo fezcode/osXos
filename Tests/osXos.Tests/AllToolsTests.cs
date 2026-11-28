@@ -392,6 +392,8 @@ public class ReadOnlyToolTests
         "windows.network-configuration", "windows.network-connections", "windows.sleep-states", "windows.installed-drivers",
         "macos.network-interfaces", "macos.dns-configuration", "macos.battery-status", "macos.sleep-assertions",
         "linux.network-interfaces", "linux.network-connections", "linux.disk-space", "linux.memory-usage",
+        "windows.installed-apps", "windows.graphics-driver",
+        "windows.disk-usage", "macos.disk-usage", "linux.disk-usage",
     };
 
     [Fact]

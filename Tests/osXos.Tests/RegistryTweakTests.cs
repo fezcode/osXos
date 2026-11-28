@@ -244,7 +244,7 @@ public class RegistryTweakTests
 
     // ------------------------------------------------------------ the tweaks --
 
-    static IEnumerable<RegistryTweak> Every => OsXosTweaks.All.Concat(WinUtilTweaks.All);
+    static IEnumerable<RegistryTweak> Every => OsXosTweaks.All.Concat(GamingTweaks.All).Concat(WinUtilTweaks.All);
 
     [Fact]
     public void Every_tweak_is_well_formed()
@@ -291,6 +291,7 @@ public class RegistryTweakTests
             Assert.Contains(t.Steps, s => s.Detail.Contains("WinUtil", StringComparison.Ordinal));
         });
         Assert.All(OsXosTweaks.All, t => Assert.Null(t.Source));
+        Assert.All(GamingTweaks.All, t => Assert.Null(t.Source));
     }
 
     [Fact]

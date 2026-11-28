@@ -25,13 +25,15 @@ public static class ToolCatalog
         IWindowsAppearance? appearance = null,
         IUserRegistry? userRegistry = null,
         ITaskbarController? taskbar = null,
-        ITaskbarKeeperProcess? keeper = null)
+        ITaskbarKeeperProcess? keeper = null,
+        IGameBoostProcess? gameBoost = null)
     {
         registry ??= CreateRegistry();
         appearance ??= CreateAppearance();
         userRegistry ??= CreateUserRegistry();
         taskbar ??= CreateTaskbar();
         keeper ??= CreateKeeper();
+        gameBoost ??= CreateGameBoost();
         recycleBin ??= CreateRecycleBin();
         elevation ??= new ElevationService(runner);
         shell ??= new ExplorerController();
@@ -45,6 +47,7 @@ public static class ToolCatalog
             new UpdateCacheTool(elevation),
             new LocationCleanupTool(PlatformSweeps.ShaderCaches),
             new LocationCleanupTool(PlatformSweeps.CrashReports),
+            new LocationCleanupTool(AppCaches.ChatApps(OSKind.Windows)),
 
             // Explorer & Shell
             new HiddenFilesTool(explorer),
@@ -61,6 +64,14 @@ public static class ToolCatalog
             new StartupAppsTool(registry),
             new SleepStatesTool(runner),
             new InstalledDriversTool(runner),
+            new InstalledAppsTool(registry),
+            new DiskUsageTool(OSKind.Windows),
+
+            // Gaming
+            new GameBoostTool(registry, userRegistry, gameBoost),
+            new GraphicsDriverTool(registry),
+            new LocationCleanupTool(AppCaches.GameLaunchers),
+            new NagleTool(registry, userRegistry, shell, runner, elevation),
 
             // Network
             new Tools.Windows.FlushDnsTool(runner),
@@ -91,6 +102,7 @@ public static class ToolCatalog
         }
         // WinUtil's registry tweaks, each placed in the category it belongs to and
         // ordered after that category's own tools by the sort below.
+        .Concat(GamingTweaks.All.Select(Tweak))
         .Concat(WinUtilTweaks.All.Select(Tweak))
         .Concat(WinUtilScripts.All.Select(Script))
         .OrderBy(t => CategoryOrder(OSKind.Windows, t.Category))
@@ -110,6 +122,7 @@ public static class ToolCatalog
             new Tools.MacOS.UserCachesTool(),
             new Tools.MacOS.MacEmptyTrashTool(runner),
             new Tools.MacOS.QuickLookCacheTool(runner),
+            new LocationCleanupTool(AppCaches.ChatApps(OSKind.MacOS)),
 
             // Finder & Dock
             new Tools.MacOS.FinderHiddenFilesTool(runner),
@@ -121,6 +134,7 @@ public static class ToolCatalog
             new Tools.MacOS.DarkModeTool(runner),
             new Tools.MacOS.BatteryStatusTool(runner),
             new Tools.MacOS.SleepAssertionsTool(runner),
+            new DiskUsageTool(OSKind.MacOS),
 
             // Network
             new Tools.MacOS.FlushDnsTool(runner),
@@ -151,6 +165,7 @@ public static class ToolCatalog
             new Tools.Linux.UserCacheTool(),
             new LocationCleanupTool(PlatformSweeps.LinuxTrash),
             new LocationCleanupTool(BrowserCaches.For(OSKind.Linux)),
+            new LocationCleanupTool(AppCaches.ChatApps(OSKind.Linux)),
 
             // Desktop & Shell
             new Tools.Linux.IconCacheRebuildTool(runner),
@@ -159,6 +174,7 @@ public static class ToolCatalog
             new Tools.Linux.DarkModeTool(runner),
             new Tools.Linux.DiskSpaceTool(runner),
             new Tools.Linux.MemoryUsageTool(runner),
+            new DiskUsageTool(OSKind.Linux),
 
             // Network
             new Tools.Linux.FlushDnsTool(runner),
@@ -224,7 +240,8 @@ public static class ToolCatalog
                 new UnavailableAppearance(),
                 new UnavailableUserRegistry(),
                 new UnavailableTaskbar(),
-                new UnavailableKeeper()).Count,
+                new UnavailableKeeper(),
+                new UnavailableGameBoost()).Count,
             OSKind.MacOS => MacOS(runner).Count,
             _ => Linux(runner).Count,
         };
@@ -252,6 +269,14 @@ public static class ToolCatalog
             throw new PlatformNotSupportedException(
                 "The Windows tool set needs an ITaskbarKeeperProcess supplied when built off Windows.");
         return new WindowsTaskbarKeeperProcess();
+    }
+
+    static IGameBoostProcess CreateGameBoost()
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException(
+                "The Windows tool set needs an IGameBoostProcess supplied when built off Windows.");
+        return new WindowsGameBoostProcess();
     }
 
     static ITaskbarController CreateTaskbar()
@@ -356,6 +381,14 @@ public static class ToolCatalog
 
     /// <summary>As above, for the taskbar keeper.</summary>
     sealed class UnavailableKeeper : ITaskbarKeeperProcess
+    {
+        public bool IsRunning => throw new PlatformNotSupportedException();
+        public void Start(string exe) => throw new PlatformNotSupportedException();
+        public void Stop() => throw new PlatformNotSupportedException();
+    }
+
+    /// <summary>As above, for Game Boost's keeper.</summary>
+    sealed class UnavailableGameBoost : IGameBoostProcess
     {
         public bool IsRunning => throw new PlatformNotSupportedException();
         public void Start(string exe) => throw new PlatformNotSupportedException();

@@ -53,13 +53,13 @@ osXos describes itself as a menu once — an **osXos** menu, **Tools** (every to
 
 ## Tools
 
-Most of osXos runs inside your own user account — no UAC, no sudo, no polkit. The tools that need administrator rights are Clear Windows Update Cache, because the folder is owned by the system and the service holding it has to be stopped first; Clean Package Cache on Linux, because the package manager's download cache is owned by root; Remove AI Sandbox Accounts, because deleting a Windows account always does; and the entries taken from WinUtil that change machine-wide settings — registry tweaks with a value in `HKEY_LOCAL_MACHINE`, and every script, feature and fix, since WinUtil runs those as administrator. Each carries an **Admin** pill, and elevates one command whose every part its Review lists.
+Most of osXos runs inside your own user account — no UAC, no sudo, no polkit. The tools that need administrator rights are Clear Windows Update Cache, because the folder is owned by the system and the service holding it has to be stopped first; the machine-wide gaming tweaks and Turn Off Nagle's Algorithm, because their values live in `HKEY_LOCAL_MACHINE`; Clean Package Cache on Linux, because the package manager's download cache is owned by root; Remove AI Sandbox Accounts, because deleting a Windows account always does; and the entries taken from WinUtil that change machine-wide settings — registry tweaks with a value in `HKEY_LOCAL_MACHINE`, and every script, feature and fix, since WinUtil runs those as administrator. Each carries an **Admin** pill, and elevates one command whose every part its Review lists.
 
 A tool that needs rights declares it, the Review stage says so and names the prompt the OS is about to show, and osXos elevates **that one command** rather than relaunching itself as administrator — so the window, your settings and every other tool stay at normal rights. The category header tells you which way round it is (`1 of 4 need administrator`). A test pins the exact list of tools allowed to ask, so one cannot gain elevation quietly.
 
 ### Windows
 
-All seven categories, 137 tools — thirty-two of osXos's own, five tweaks of its own, and a hundred taken from Chris Titus Tech's WinUtil (below).
+All eight categories, 151 tools — thirty-nine of osXos's own, twelve tweaks of its own, and a hundred taken from Chris Titus Tech's WinUtil (below).
 
 | Category | Tool | |
 |---|---|---|
@@ -69,6 +69,7 @@ All seven categories, 137 tools — thirty-two of osXos's own, five tweaks of it
 | Maintenance | Clear Windows Update Cache | `SoftwareDistribution\Download` — **needs administrator rights** |
 | Maintenance | Clear Shader Caches | DirectX `D3DSCache`, NVIDIA `DXCache`/`GLCache`, AMD `DxCache`/`DxcCache`/`VkCache`, Intel's under `LocalLow` |
 | Maintenance | Clear Crash Dumps & Error Reports | `%LOCALAPPDATA%\CrashDumps` and your own Windows Error Reporting queue and archive — the folders stay, their contents go |
+| Maintenance | Clear Chat & Music App Caches | Discord, Slack and classic Teams' `Cache`, `Code Cache` and `GPUCache`, and Spotify's streaming cache. Never messages, settings, logins or offline downloads |
 | Explorer & Shell | Show Hidden Files & Extensions | Flips `Hidden` and `HideFileExt`, then broadcasts `SHChangeNotify`. Run it twice to undo |
 | Explorer & Shell | Restart Explorer | The shell on its own, for a stuck taskbar or tray. Deletes nothing |
 | Explorer & Shell | Rebuild Open With Lists | Clears the `FileExts` cache so Explorer stops offering uninstalled programs. Leaves `HKEY_CLASSES_ROOT` alone |
@@ -81,6 +82,12 @@ All seven categories, 137 tools — thirty-two of osXos's own, five tweaks of it
 | System | Startup Apps Report | Both `Run` keys and both Startup folders, each marked enabled or disabled the way Task Manager records it — **read-only** |
 | System | Sleep States Report | Available sleep and hibernation states, with Windows' reasons for unavailable modes — **read-only** |
 | System | Installed Drivers Report | Local driver modules and properties from `driverquery /fo list`; does not install or update drivers — **read-only** |
+| System | Installed Apps Report | Every program in Settings → Apps, from the same uninstall keys, biggest first, with version, publisher and install date — **read-only** |
+| System | Disk Usage Report | Every folder in your home with its size, the biggest folders inside the biggest ones, and `AppData` marked as managed by apps — **read-only** |
+| Gaming | **Game Boost** | A windowless keeper, started now and at every sign-in, that spots games from your Steam, Epic, GOG, Ubisoft Connect, EA and Xbox libraries, raises them to Above Normal and lowers browsers, cloud sync, Slack and launcher helpers to Below Normal until they exit. Never Discord, Teams or Zoom; never a priority you set yourself; only ever priority. Run it twice to undo |
+| Gaming | Graphics Driver Report | Each GPU's driver provider, version, date and age, flagged past six months, with NVIDIA's, AMD's or Intel's official driver page printed beside it — **read-only**, and no network request |
+| Gaming | Clear Game Launcher Caches | The web caches of Steam (`htmlcache`), the Epic Games Launcher (`webcache*`) and Battle.net (`BrowserCaches`). Never games, saves or logins |
+| Gaming | Turn Off Nagle's Algorithm | `TcpAckFrequency` and `TCPNoDelay` on every interface that has an address — **needs administrator rights**. Run it twice to undo |
 | Network | Flush DNS Cache | `ipconfig /flushdns` |
 | Network | Network Configuration Report | Adapter addresses, gateways, DNS servers and DHCP configuration from `ipconfig /all` — **read-only** |
 | Network | Connections & Listening Ports | TCP connections, TCP/UDP listening ports and process IDs from `netstat -a -n -o`, without hostname lookups — **read-only** |
@@ -101,6 +108,20 @@ All seven categories, 137 tools — thirty-two of osXos's own, five tweaks of it
 Registry tweaks in the WinUtil mould: each sets a handful of values, shows them all on Review with what they are now and what they become, and **running it again puts every value back**. They sit in the category they belong to, carry an **Admin** pill when a value is machine-wide, and are all on the All Tools page for ticking in bulk.
 
 **osXos's own**, all per-user, none needing administrator rights: Turn Off Bing in Start Search, Turn Off Tips, Suggestions & Ads, Turn Off Advertising ID & Tailored Experiences, Turn Off Copilot (Windows, its taskbar button and Edge's sidebar), and Turn Off Recall & Click to Do.
+
+**osXos's own gaming tweaks**, in the Gaming category. Every original is Windows' shipped default, so running one again puts Windows back as it came:
+
+| Tweak | Values | |
+|---|---|---|
+| Turn Off Game Bar Background Recording | `GameDVR_Enabled`, `AppCaptureEnabled`, `HistoricalCaptureEnabled` | Per-user |
+| Prioritise Games in the Multimedia Scheduler | MMCSS `Tasks\Games`: Priority 6, Scheduling Category High, SFIO Priority High; `SystemResponsiveness` 10 | **Admin**, restart |
+| Turn Off Multimedia Network Throttling | `NetworkThrottlingIndex` = `0xFFFFFFFF` | **Admin**, restart |
+| Hardware-Accelerated GPU Scheduling | `HwSchMode` 2 / 1, the switch Settings writes | **Admin**, restart |
+| Turn Off Multi-Plane Overlay | `Dwm\OverlayTestMode` = 5, as NVIDIA documents for borderless flicker | **Admin**, restart |
+| Keep High Timer Resolution for Games | `GlobalTimerResolutionRequests` = 1; *Not on this PC* on Windows 10 | **Admin**, restart |
+| Turn Off Power Throttling | `PowerThrottlingOff` = 1 | **Admin**, restart |
+
+Left out on purpose: switching off Spectre/Meltdown mitigations or VBS/HVCI, which trades a security boundary for a few percent; `Win32PrioritySeparation = 0x26`, which on client Windows means the same thing as the default; fullscreen-optimisation values, whose defaults differ between builds so there is nothing honest to restore; and undocumented NVIDIA/AMD driver profile values.
 
 **From [Chris Titus Tech's WinUtil](https://github.com/ChrisTitusTech/winutil)** (MIT licensed) — thirty-four tweaks, value for value as WinUtil publishes them, generated from its `config/tweaks.json` by `scripts/gen-winutil-tweaks.py`:
 
@@ -134,7 +155,7 @@ Each runs the way WinUtil runs it — one elevated PowerShell, so one administra
 
 ### macOS
 
-All seven categories, twenty-two tools.
+All seven categories, twenty-four tools.
 
 | Category | Tool | |
 |---|---|---|
@@ -163,7 +184,7 @@ All seven categories, twenty-two tools.
 
 ### Linux
 
-All seven categories, twenty tools.
+All seven categories, twenty-two tools.
 
 | Category | Tool | |
 |---|---|---|
