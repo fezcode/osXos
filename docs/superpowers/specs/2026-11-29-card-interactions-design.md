@@ -90,17 +90,20 @@ A Switch must implement `IHasState`; its state's tone decides the switch positio
 reason as tooltip, but still flippable for registry tweaks, which today can be applied
 where the feature is absent — see "Not on this PC" below).
 
-### 2. Naming: a switch is named after the thing it controls
+### 2. Naming: every switch is "Toggle X"
 
-The user's answer: "toggle X". A switch card is named after the thing itself and the
-switch is on when that thing is on, as in Windows Settings: "Disable Telemetry"
-becomes **Telemetry**, "Turn Off Copilot" becomes **Copilot**, "Turn Off Bing in Start
-Search" becomes **Bing in Start Search**, "Disable IPv6" becomes **IPv6**. Preferences
-already named after their thing (Mouse Acceleration, Dark Mode) keep their names.
-About 60 tools are renamed; search keeps matching the old names as aliases, so
-"disable telemetry" still finds it. WinUtil-derived names change in the generator,
-not by hand. Ids (`windows.tweak-...`) do not change, so settings keyed on them
-survive.
+The user's answer: "Toggle Copilot, Toggle Telemetry…". Every switch card is named
+**Toggle** followed by the thing it controls, and the switch is on when that thing is
+on: "Disable Telemetry" → **Toggle Telemetry**, "Turn Off Copilot" → **Toggle
+Copilot**, "Turn Off Bing in Start Search" → **Toggle Bing in Start Search**,
+"Disable IPv6" → **Toggle IPv6**, "Switch Dark / Light Mode" → **Toggle Dark Mode**,
+"Mouse Acceleration" → **Toggle Mouse Acceleration**. All 79 switches follow the
+pattern, preferences included, so the list reads uniformly (*builder's call* to
+include preferences). Pickers, actions and windows keep their names.
+
+Search keeps matching the old names as aliases, so "disable telemetry" still finds
+Toggle Telemetry. WinUtil-derived names change in the generator, not by hand. Ids
+(`windows.tweak-...`) do not change, so settings keyed on them survive.
 
 ### 2b. What the card shows
 
