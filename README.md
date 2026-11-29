@@ -2,7 +2,7 @@
 
 ![osXos](Assets/banner.svg)
 
-**osXos** collects the small maintenance jobs you would otherwise do from a terminal — clearing the icon cache, emptying the temp folder, flushing DNS, sweeping up after the AI tools you code with — and gives each one a window that explains exactly what it will do before it does it.
+**osXos** collects the small maintenance jobs you would otherwise do from a terminal — clearing the icon cache, emptying the temp folder, flushing DNS, sweeping up after the AI tools you code with — and makes each one as quick as it can safely be: a switch you flip for a setting, a button for a harmless one-off job, and a window that explains exactly what it will do before it does it for anything that deletes or is hard to undo.
 
 One codebase, three builds. osXos shows the tools for the operating system it is running on, with that OS's own category names.
 
@@ -12,7 +12,26 @@ Built with **Avalonia UI** and **C#**, sharing its design language with [Cogas](
 
 ## How a tool works
 
-Every tool opens in its own window with three stages.
+Every tool is used one of four ways, chosen per tool and pinned by a test (`Tools/CardAudit.cs`):
+
+| On the card | Tools | What a click does |
+|---|---|---|
+| **Switch** | Every setting that can be turned on and off — all the registry tweaks, Dark Mode, Hidden Files, the Classic Right-Click Menu, Game Boost, Telemetry, IPv6, the Windows features… (71 on Windows) | Flips it, there and then. Each is named **Toggle** *thing* — Toggle Copilot, Toggle Telemetry — is on when that thing is on, and shows its status in words beside it. The card says what this flip will do and tags what it costs: *Admin*, *Restarts Explorer*, *Needs reboot*, *Not on this PC*, *Caution*. After every flip the state is read back from the system; a declined administrator prompt leaves it where it was — *Cancelled — nothing changed*. Flip it back to undo. |
+| **Picker** | DNS Provider, Windows Update | One card with a dropdown instead of a card per option. It shows what this machine is on now — or **Custom** when it matches none of them — and choosing another applies it. Disabling Windows Update asks first. |
+| **Action** | Flush DNS, Restart Explorer, Restart Dock, Restart Audio, Create Restore Point, the legacy panels (**Open**)… | Runs it from a button and shows the result on the card. |
+| **Window** | Every cleanup, every report, and the few changes that are hard to undo — Disable BitLocker, Set Services to Manual, Reset Network, Reset Windows Update, Restore Default Power Plans | Opens the window below. |
+
+A tool that deletes something is never a switch or an action: a test fails if one is. Every card keeps its arrow, which opens the full window for any tool, whatever it is.
+
+So the promise is: **switches change things when you flip them and undo when you flip back; actions run when you press them; everything that deletes or is hard to undo still shows you its Review first.** Old names still find the tools in search — "disable telemetry" finds Toggle Telemetry.
+
+Three of WinUtil's do/undo pairs stay as two buttons rather than one switch, because their current state cannot be read cheaply: Reserved Storage and Legacy F8 Boot Recovery need administrator rights just to read (DISM, `bcdedit`), and the Logitech Download Assistant's script leaves no single marker to read. Automatic Folder Discovery and Store Results in Search are one switch each.
+
+On macOS and Linux the switches are built and tested here but have not been run on those systems.
+
+### The window
+
+The window has three stages.
 
 ![The Explain stage of Clear Icon Cache](Assets/screenshot-tool.png)
 
@@ -22,7 +41,7 @@ Every tool opens in its own window with three stages.
 | **Review** | What was actually found on *this* machine: exact file paths, sizes, the reclaimable total, the precise commands that will run. A gold banner for anything that restarts your shell. |
 | **Result** | What happened, line by line, including anything that could not be done and why. |
 
-The inspection runs while you read the steps, so Review is there when you get to it. **Nothing on your system changes until you press the button on Review.**
+The inspection runs while you read the steps, so Review is there when you get to it. In the window, **nothing on your system changes until you press the button on Review.**
 
 When a tool cannot do anything useful here — no cache to clear, a resolver it does not recognise — Review says so plainly and the action is disabled. osXos never reports success for a job it did not do.
 
@@ -59,7 +78,7 @@ A tool that needs rights declares it, the Review stage says so and names the pro
 
 ### Windows
 
-All eight categories, 151 tools — thirty-nine of osXos's own, twelve tweaks of its own, and a hundred taken from Chris Titus Tech's WinUtil (below).
+All eight categories, 149 tools — thirty-nine of osXos's own, twelve tweaks of its own, and ninety-eight taken from Chris Titus Tech's WinUtil (below; two of its do/undo pairs are one switch each).
 
 | Category | Tool | |
 |---|---|---|
@@ -70,24 +89,24 @@ All eight categories, 151 tools — thirty-nine of osXos's own, twelve tweaks of
 | Maintenance | Clear Shader Caches | DirectX `D3DSCache`, NVIDIA `DXCache`/`GLCache`, AMD `DxCache`/`DxcCache`/`VkCache`, Intel's under `LocalLow` |
 | Maintenance | Clear Crash Dumps & Error Reports | `%LOCALAPPDATA%\CrashDumps` and your own Windows Error Reporting queue and archive — the folders stay, their contents go |
 | Maintenance | Clear Chat & Music App Caches | Discord, Slack and classic Teams' `Cache`, `Code Cache` and `GPUCache`, and Spotify's streaming cache. Never messages, settings, logins or offline downloads |
-| Explorer & Shell | Show Hidden Files & Extensions | Flips `Hidden` and `HideFileExt`, then broadcasts `SHChangeNotify`. Run it twice to undo |
+| Explorer & Shell | Toggle Hidden Files & Extensions | Flips `Hidden` and `HideFileExt`, then broadcasts `SHChangeNotify`. Run it twice to undo |
 | Explorer & Shell | Restart Explorer | The shell on its own, for a stuck taskbar or tray. Deletes nothing |
 | Explorer & Shell | Rebuild Open With Lists | Clears the `FileExts` cache so Explorer stops offering uninstalled programs. Leaves `HKEY_CLASSES_ROOT` alone |
 | Explorer & Shell | Remove Dead App Associations | Takes only the leftovers of programs that are gone — Open with entries, remembered and offered file types, a default that points at a dead app, your own dead registrations and link handlers — and keeps every working choice. Never an app on a disconnected drive, an installed Store app, or anything machine-wide |
-| Explorer & Shell | Classic Right-Click Menu | Windows 11 only: the per-user `InprocServer32` override for the full menu, then an Explorer restart. Run it twice to undo |
-| Explorer & Shell | Show Seconds on the Taskbar Clock | `ShowSecondsInSystemClock`, then a settings broadcast |
-| Explorer & Shell | Show Full Path in Explorer Titles | `CabinetState\FullPath` — on Windows 11 it shows in the taskbar preview and Alt+Tab |
-| Explorer & Shell | Hide the Taskbar | For a desktop run from Hisashi: auto-hide on, the taskbar windows hidden outright, and a small `osXos --hide-taskbar` keeper — started at once and at every sign-in — that hides any new taskbar Explorer makes after a restart, a crash or a monitor being plugged in. Run it twice to undo, auto-hide restored as it was |
-| System | Switch Dark / Light Mode | Flips `AppsUseLightTheme` and `SystemUsesLightTheme` together, then broadcasts `ImmersiveColorSet` so the taskbar and open apps redraw. Run it twice to undo |
+| Explorer & Shell | Toggle Classic Right-Click Menu | Windows 11 only: the per-user `InprocServer32` override for the full menu, then an Explorer restart. Run it twice to undo |
+| Explorer & Shell | Toggle Seconds on the Taskbar Clock | `ShowSecondsInSystemClock`, then a settings broadcast |
+| Explorer & Shell | Toggle Full Path in Explorer Titles | `CabinetState\FullPath` — on Windows 11 it shows in the taskbar preview and Alt+Tab |
+| Explorer & Shell | Toggle Taskbar Hiding | For a desktop run from Hisashi: auto-hide on, the taskbar windows hidden outright, and a small `osXos --hide-taskbar` keeper — started at once and at every sign-in — that hides any new taskbar Explorer makes after a restart, a crash or a monitor being plugged in. Run it twice to undo, auto-hide restored as it was |
+| System | Toggle Dark Mode | Flips `AppsUseLightTheme` and `SystemUsesLightTheme` together, then broadcasts `ImmersiveColorSet` so the taskbar and open apps redraw. Run it twice to undo |
 | System | Startup Apps Report | Both `Run` keys and both Startup folders, each marked enabled or disabled the way Task Manager records it — **read-only** |
 | System | Sleep States Report | Available sleep and hibernation states, with Windows' reasons for unavailable modes — **read-only** |
 | System | Installed Drivers Report | Local driver modules and properties from `driverquery /fo list`; does not install or update drivers — **read-only** |
 | System | Installed Apps Report | Every program in Settings → Apps, from the same uninstall keys, biggest first, with version, publisher and install date — **read-only** |
 | System | Disk Usage Report | Every folder in your home with its size, the biggest folders inside the biggest ones, and `AppData` marked as managed by apps — **read-only** |
-| Gaming | **Game Boost** | A windowless keeper, started now and at every sign-in, that spots games from your Steam, Epic, GOG, Ubisoft Connect, EA and Xbox libraries, raises them to Above Normal and lowers browsers, cloud sync, Slack and launcher helpers to Below Normal until they exit. Never Discord, Teams or Zoom; never a priority you set yourself; only ever priority. Run it twice to undo |
+| Gaming | **Toggle Game Boost** | A windowless keeper, started now and at every sign-in, that spots games from your Steam, Epic, GOG, Ubisoft Connect, EA and Xbox libraries, raises them to Above Normal and lowers browsers, cloud sync, Slack and launcher helpers to Below Normal until they exit. Never Discord, Teams or Zoom; never a priority you set yourself; only ever priority. Run it twice to undo |
 | Gaming | Graphics Driver Report | Each GPU's driver provider, version, date and age, flagged past six months, with NVIDIA's, AMD's or Intel's official driver page printed beside it — **read-only**, and no network request |
 | Gaming | Clear Game Launcher Caches | The web caches of Steam (`htmlcache`), the Epic Games Launcher (`webcache*`) and Battle.net (`BrowserCaches`). Never games, saves or logins |
-| Gaming | Turn Off Nagle's Algorithm | `TcpAckFrequency` and `TCPNoDelay` on every interface that has an address — **needs administrator rights**. Run it twice to undo |
+| Gaming | Toggle Nagle's Algorithm | `TcpAckFrequency` and `TCPNoDelay` on every interface that has an address — **needs administrator rights**. Run it twice to undo |
 | Network | Flush DNS Cache | `ipconfig /flushdns` |
 | Network | Network Configuration Report | Adapter addresses, gateways, DNS servers and DHCP configuration from `ipconfig /all` — **read-only** |
 | Network | Connections & Listening Ports | TCP connections, TCP/UDP listening ports and process IDs from `netstat -a -n -o`, without hostname lookups — **read-only** |
@@ -107,19 +126,19 @@ All eight categories, 151 tools — thirty-nine of osXos's own, twelve tweaks of
 
 Registry tweaks in the WinUtil mould: each sets a handful of values, shows them all on Review with what they are now and what they become, and **running it again puts every value back**. They sit in the category they belong to, carry an **Admin** pill when a value is machine-wide, and are all on the All Tools page for ticking in bulk.
 
-**osXos's own**, all per-user, none needing administrator rights: Turn Off Bing in Start Search, Turn Off Tips, Suggestions & Ads, Turn Off Advertising ID & Tailored Experiences, Turn Off Copilot (Windows, its taskbar button and Edge's sidebar), and Turn Off Recall & Click to Do.
+**osXos's own**, all per-user, none needing administrator rights: Toggle Bing in Start Search, Toggle Tips, Suggestions & Ads, Toggle Advertising ID & Tailored Experiences, Toggle Copilot (Windows, its taskbar button and Edge's sidebar), and Toggle Recall & Click to Do. WinUtil's tweaks below are listed by WinUtil's own names; on their cards each is a **Toggle** switch named after what it controls.
 
 **osXos's own gaming tweaks**, in the Gaming category. Every original is Windows' shipped default, so running one again puts Windows back as it came:
 
 | Tweak | Values | |
 |---|---|---|
-| Turn Off Game Bar Background Recording | `GameDVR_Enabled`, `AppCaptureEnabled`, `HistoricalCaptureEnabled` | Per-user |
-| Prioritise Games in the Multimedia Scheduler | MMCSS `Tasks\Games`: Priority 6, Scheduling Category High, SFIO Priority High; `SystemResponsiveness` 10 | **Admin**, restart |
-| Turn Off Multimedia Network Throttling | `NetworkThrottlingIndex` = `0xFFFFFFFF` | **Admin**, restart |
-| Hardware-Accelerated GPU Scheduling | `HwSchMode` 2 / 1, the switch Settings writes | **Admin**, restart |
-| Turn Off Multi-Plane Overlay | `Dwm\OverlayTestMode` = 5, as NVIDIA documents for borderless flicker | **Admin**, restart |
-| Keep High Timer Resolution for Games | `GlobalTimerResolutionRequests` = 1; *Not on this PC* on Windows 10 | **Admin**, restart |
-| Turn Off Power Throttling | `PowerThrottlingOff` = 1 | **Admin**, restart |
+| Toggle Game Bar Background Recording | `GameDVR_Enabled`, `AppCaptureEnabled`, `HistoricalCaptureEnabled` | Per-user |
+| Toggle Game Priority in the Multimedia Scheduler | MMCSS `Tasks\Games`: Priority 6, Scheduling Category High, SFIO Priority High; `SystemResponsiveness` 10 | **Admin**, restart |
+| Toggle Multimedia Network Throttling | `NetworkThrottlingIndex` = `0xFFFFFFFF` | **Admin**, restart |
+| Toggle Hardware-Accelerated GPU Scheduling | `HwSchMode` 2 / 1, the switch Settings writes | **Admin**, restart |
+| Toggle Multi-Plane Overlay | `Dwm\OverlayTestMode` = 5, as NVIDIA documents for borderless flicker | **Admin**, restart |
+| Toggle Global Timer Resolution | `GlobalTimerResolutionRequests` = 1; *Not on this PC* on Windows 10 | **Admin**, restart |
+| Toggle Power Throttling | `PowerThrottlingOff` = 1 | **Admin**, restart |
 
 Left out on purpose: switching off Spectre/Meltdown mitigations or VBS/HVCI, which trades a security boundary for a few percent; `Win32PrioritySeparation = 0x26`, which on client Windows means the same thing as the default; fullscreen-optimisation values, whose defaults differ between builds so there is nothing honest to restore; and undocumented NVIDIA/AMD driver profile values.
 
@@ -163,11 +182,11 @@ All seven categories, twenty-four tools.
 | Maintenance | Clear User Caches | `~/Library/Caches`, per-bundle sizes |
 | Maintenance | Empty Trash | Counted and emptied through Finder, so osXos never needs Full Disk Access. macOS asks once to allow Automation |
 | Maintenance | Reset Quick Look Cache | `qlmanage -r cache`, for stale or blank thumbnails |
-| Finder & Dock | Show Hidden Files in Finder | `defaults write com.apple.finder AppleShowAllFiles`, then `killall Finder` |
-| Finder & Dock | Show Finder Path & Status Bars | `ShowPathbar` and `ShowStatusBar` together, then `killall Finder` |
+| Finder & Dock | Toggle Hidden Files in Finder | `defaults write com.apple.finder AppleShowAllFiles`, then `killall Finder` |
+| Finder & Dock | Toggle Finder Path & Status Bars | `ShowPathbar` and `ShowStatusBar` together, then `killall Finder` |
 | Finder & Dock | Restart Dock | `killall Dock`, for a frozen Dock, Mission Control or Launchpad |
-| Finder & Dock | Save Screenshots to Pictures | `com.apple.screencapture location` between `~/Pictures/Screenshots` and the Desktop default |
-| System | Switch Dark / Light Mode | Asks System Events to flip `dark mode`, the same switch as System Settings → Appearance. macOS asks once to allow Automation |
+| Finder & Dock | Toggle Screenshots in Pictures | `com.apple.screencapture location` between `~/Pictures/Screenshots` and the Desktop default |
+| System | Toggle Dark Mode | Asks System Events to flip `dark mode`, the same switch as System Settings → Appearance. macOS asks once to allow Automation |
 | System | Battery & Power Source Report | Power source, battery charge and time estimates from `pmset -g batt`; desktops without a battery can report AC power only — **read-only** |
 | System | Sleep Prevention Report | Current power assertions and their owners from `pmset -g assertions`; does not stop apps — **read-only** |
 | Network | Flush DNS Cache | `dscacheutil -flushcache`. The `mDNSResponder` half needs sudo, so osXos shows you that command rather than running it |
@@ -193,7 +212,7 @@ All seven categories, twenty-two tools.
 | Maintenance | Empty Trash | `$XDG_DATA_HOME/Trash` — `files/`, `info/` and `expunged/` emptied, the folders kept |
 | Maintenance | Clear Browser Caches | Chrome, Edge, Brave, Vivaldi, Chromium and Firefox caches under `$XDG_CACHE_HOME` and `~/.config`. Never cookies or logins |
 | Desktop & Shell | Rebuild Icon Cache | `gtk-update-icon-cache -f -t` per theme under `$XDG_DATA_HOME/icons` |
-| System | Switch Dark / Light Mode | KDE Plasma: `plasma-apply-colorscheme` between Breeze Light and Dark. GNOME and friends: `gsettings` `color-scheme`, plus the GTK theme's `-dark` variant when one is installed |
+| System | Toggle Dark Mode | KDE Plasma: `plasma-apply-colorscheme` between Breeze Light and Dark. GNOME and friends: `gsettings` `color-scheme`, plus the GTK theme's `-dark` variant when one is installed |
 | System | Local Disk Space Report | Used and available space on mounted local filesystems from `df -h -l`; excludes network filesystems — **read-only** |
 | System | Memory & Swap Report | RAM, available memory, cache and swap counters from `free -h` — **read-only** |
 | Network | Flush DNS Cache | `resolvectl flush-caches`, and an honest refusal if systemd-resolved is not what is resolving here |

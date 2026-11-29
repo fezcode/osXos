@@ -87,6 +87,10 @@ steps in order and stop/report any failure before proceeding:
 
 ## Working in this codebase
 
+- A tool's card interaction — Switch, Action, a Picker option, or the default Window —
+  comes from `Tools/CardAudit.cs`, and `CardAuditTests` pins every list. A new switch or
+  action must be added there, and a switch also needs a "Toggle X" entry in
+  `Tools/CardNames.cs` (on when X is on). Destructive tools always stay `Window`.
 - Adding a tool is one class implementing `ITool` plus one line in
   `Tools/ToolCatalog.cs`. `InspectAsync` must stay read-only; `RunAsync` only ever
   acts on a preview the user has already been shown.

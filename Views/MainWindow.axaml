@@ -474,7 +474,7 @@
           <ScrollViewer Grid.Row="1">
             <StackPanel Margin="28,20,28,20" Spacing="14">
               <TextBlock TextWrapping="Wrap" FontSize="12" Classes="muted"
-                         Text="osXos collects the small maintenance jobs you would otherwise do from a terminal — clearing icon caches, emptying temp folders, flushing DNS — and gives each one a window that explains exactly what it will do before it does it."/>
+                         Text="osXos collects the small maintenance jobs you would otherwise do from a terminal — clearing icon caches, emptying temp folders, flushing DNS — and makes each one quick: settings are switches you flip and flip back to undo, harmless jobs are one button, and anything that deletes or is hard to undo opens a window that explains exactly what it will do before it does it."/>
 
               <Border Background="{DynamicResource SurfaceHover}" CornerRadius="{DynamicResource CornerRadius8}" Padding="14,12"
                       BorderBrush="{DynamicResource Line}" BorderThickness="1">
