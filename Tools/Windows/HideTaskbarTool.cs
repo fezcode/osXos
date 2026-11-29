@@ -45,6 +45,10 @@ public sealed class HideTaskbarTool : ITool, IHasState
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "The taskbar comes back and the keeper stops.")
+        : CardTags.Line(true, "The taskbar is hidden, and kept hidden from every sign-in.");
     public string Summary => "Hide the Windows taskbar permanently — for a desktop run from Hisashi's menubar and dock — or bring it back.";
     public string IconKey => "IconMinimize";
 

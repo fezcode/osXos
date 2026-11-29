@@ -21,6 +21,8 @@ public sealed class FlushDnsTool : ITool
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Network;
     public string Name => "Flush DNS Cache";
+
+    public string? Effect(ToolState? state) => "Clears the directory service DNS cache (dscacheutil -flushcache).";
     public string Summary => "Clear the Directory Service DNS cache so names resolve fresh.";
     public string IconKey => "IconNetwork";
     public string? Warning => null;

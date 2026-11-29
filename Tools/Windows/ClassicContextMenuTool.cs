@@ -34,6 +34,11 @@ public sealed class ClassicContextMenuTool : ITool, IHasState
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "Right-click goes back to the Windows 11 menu; Explorer restarts.")
+        : CardTags.Line(true, "Right-click shows the full classic menu; Explorer restarts.");
+    public bool RestartsShell => true;
     public string Summary => "Toggle Windows 11 between its compact right-click menu and the full classic one.";
     public string IconKey => "IconViewList";
     public string? Warning => "Explorer restarts so the change takes effect, closing any open File Explorer windows. Other applications are not affected.";

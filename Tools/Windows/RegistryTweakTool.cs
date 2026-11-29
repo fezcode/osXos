@@ -124,6 +124,16 @@ public sealed class RegistryTweakTool : ITool, IHasState
     public bool IsDestructive => false;
     public bool RequiresElevation => _tweak.MachineWide;
     public IReadOnlyList<ToolStep> Steps => _tweak.Steps;
+    public bool RestartsShell => _tweak.RestartsExplorer;
+    public bool NeedsReboot => _tweak.NeedsRestart;
+
+    /// <summary>What the next flip does: applying the tweak, or putting Windows back.</summary>
+    public string? Effect(ToolState? state)
+    {
+        var applied = Applied;
+        var switchOn = _tweak.IsPreference ? applied : !applied;
+        return CardTags.Line(!switchOn, applied ? _tweak.RevertedText : _tweak.AppliedText);
+    }
 
     public string? Warning
     {

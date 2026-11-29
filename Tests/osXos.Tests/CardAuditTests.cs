@@ -129,4 +129,54 @@ public class CardAuditTests
         Assert.Equal(new[] { "windows.winutil-updates-disable" }, updates.ConfirmIds);
         Assert.Contains("SoftwareDistribution", updates.ConfirmText);
     }
+
+    static async Task<ToolState?> StateOf(ITool tool)
+    {
+        if (tool is not IHasState s) return null;
+        try { return await s.ReadStateAsync(default); } catch { return null; }
+    }
+
+    [Fact]
+    public async Task Every_switch_and_action_says_what_it_does()
+    {
+        foreach (var t in All().Where(t => t.Interaction == CardInteraction.Switch))
+            Assert.False(string.IsNullOrWhiteSpace(t.Effect(await StateOf(t))), t.Id);
+        foreach (var t in All().Where(t => t.Interaction == CardInteraction.Action))
+            Assert.False(string.IsNullOrWhiteSpace(t.Effect(null)), t.Id);
+    }
+
+    [Fact]
+    public async Task A_registry_tweak_effect_names_the_direction()
+    {
+        var copilot = All().Single(t => t.Id == "windows.copilot-off");
+        Assert.StartsWith("Turns off: ", copilot.Effect(await StateOf(copilot)));
+
+        var registry = new FakeRegistry();
+        foreach (var v in OsXosTweaks.Copilot.Values) registry.Set(v.Hive, v.KeyPath, v.Name, int.Parse(v.Value));
+        var applied = TestCatalog.Windows(registry: registry).Single(t => t.Id == "windows.copilot-off");
+        Assert.StartsWith("Turns on: ", applied.Effect(await StateOf(applied)));
+    }
+
+    [Fact]
+    public async Task Tags_come_from_what_the_tool_already_knows()
+    {
+        var all = All();
+        async Task<IReadOnlyList<CardTag>> Tags(string id)
+        {
+            var t = all.Single(x => x.Id == id);
+            return CardTags.For(t, await StateOf(t));
+        }
+
+        var scheduler = await Tags("windows.games-scheduler");
+        Assert.Contains(CardTag.Admin, scheduler);
+        Assert.Contains(CardTag.NeedsReboot, scheduler);
+
+        var bing = await Tags("windows.bing-search");
+        Assert.Contains(CardTag.RestartsExplorer, bing);
+        Assert.DoesNotContain(CardTag.Admin, bing);
+
+        // The fake runner answers Recall's availability query with nothing: not a Copilot+ PC.
+        Assert.Contains(CardTag.NotOnThisPC, await Tags("windows.recall-off"));
+        Assert.Contains(CardTag.Caution, await Tags("windows.mpo-off"));
+    }
 }

@@ -20,6 +20,8 @@ public sealed class FlushDnsTool : ITool
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Network;
     public string Name => "Flush DNS Cache";
+
+    public string? Effect(ToolState? state) => "Clears Windows' DNS resolver cache (ipconfig /flushdns).";
     public string Summary => "Discard remembered DNS lookups so names resolve fresh.";
     public string IconKey => "IconNetwork";
     public string? Warning => null;

@@ -210,6 +210,8 @@ public sealed class RestartAudioTool : ITool
     public OSKind Platform => OSKind.Linux;
     public ToolCategory Category => ToolCategory.Services;
     public string Name => "Restart Audio";
+
+    public string? Effect(ToolState? state) => "Restarts PipeWire, WirePlumber or PulseAudio for your session.";
     public string Summary => "Restart PipeWire or PulseAudio to bring back missing sound or devices, without logging out.";
     public string IconKey => "IconRefresh";
     public string? Warning => "Sound cuts out for a moment. Apps that are playing may need to be paused and resumed to reconnect.";

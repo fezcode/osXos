@@ -23,6 +23,10 @@ public sealed class DarkModeTool : ITool, IHasState
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.System;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "macOS switches to light appearance.")
+        : CardTags.Line(true, "macOS switches to dark appearance.");
     public string Summary => "Flip macOS between dark and light appearance, the same as the switch in System Settings.";
     public string IconKey => "IconMoon";
 

@@ -22,6 +22,11 @@ public sealed class FinderHiddenFilesTool : ITool, IHasState
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "Finder hides hidden files again; Finder restarts.")
+        : CardTags.Line(true, "Finder shows hidden files; Finder restarts.");
+    public bool RestartsShell => true;
     public string Summary => "Toggle Finder between hiding and showing dotfiles and hidden system items.";
     public string IconKey => "IconEye";
     public string? Warning => "Finder restarts, so any open Finder windows close.";

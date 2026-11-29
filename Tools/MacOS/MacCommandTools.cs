@@ -88,6 +88,8 @@ public sealed class QuickLookCacheTool : ITool
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Maintenance;
     public string Name => "Reset Quick Look Cache";
+
+    public string? Effect(ToolState? state) => "Resets Quick Look's thumbnail cache (qlmanage -r cache).";
     public string Summary => "Clear Finder's preview thumbnails so stale or blank ones are drawn again.";
     public string IconKey => "IconEye";
     public string? Warning => null;
@@ -138,6 +140,8 @@ public sealed class RestartDockTool : ITool
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => "Restart Dock";
+
+    public string? Effect(ToolState? state) => "Restarts the Dock, Mission Control and Launchpad (killall Dock).";
     public string Summary => "Restart the Dock to fix a frozen Dock, Mission Control or Launchpad.";
     public string IconKey => "IconRefresh";
     public string? Warning => null;
@@ -194,6 +198,11 @@ public sealed class FinderBarsTool : ITool, IHasState
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "Finder hides its path and status bars; Finder restarts.")
+        : CardTags.Line(true, "Finder shows its path and status bars; Finder restarts.");
+    public bool RestartsShell => true;
     public string Summary => "Toggle Finder's path bar and status bar on or off together.";
     public string IconKey => "IconFolder";
     public string? Warning => "Finder restarts, so any open Finder windows close.";
@@ -281,6 +290,10 @@ public sealed class ScreenshotFolderTool : ITool, IHasState
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "New screenshots save to the Desktop again.")
+        : CardTags.Line(true, "New screenshots save to ~/Pictures/Screenshots.");
     public string Summary => "Toggle where screenshots land: a Screenshots folder in Pictures, or back on the Desktop.";
     public string IconKey => "IconImage";
     public string? Warning => null;

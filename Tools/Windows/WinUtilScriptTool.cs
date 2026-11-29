@@ -97,6 +97,27 @@ public sealed class WinUtilScriptTool : ITool, IHasState
     public bool IsDestructive => _entry.Destructive;
     public bool RequiresElevation => _entry.Elevated;
     public IReadOnlyList<ToolStep> Steps => _entry.Steps;
+    public bool NeedsReboot => _entry.NeedsRestart;
+
+    /// <summary>
+    /// What the next press or flip does. Features only ever turn on; a toggle either
+    /// applies WinUtil's change or puts back what it changed.
+    /// </summary>
+    public string? Effect(ToolState? state)
+    {
+        switch (_entry.Kind)
+        {
+            case ScriptKind.Feature:
+                return CardTags.Line(true, _entry.Summary);
+            case ScriptKind.Toggle:
+                var applied = state is { } s && (_entry.IsPreference ? s.Tone == StateTone.On : s.Tone == StateTone.Off);
+                var undo = "Puts back the values and start types it changed" + (_entry.UndoScript is null ? "." : ", and runs WinUtil's undo script.");
+                var switchOn = _entry.IsPreference ? applied : !applied;
+                return CardTags.Line(!switchOn, applied ? undo : _entry.Summary);
+            default:
+                return _entry.Summary;
+        }
+    }
 
     public string? Warning
     {

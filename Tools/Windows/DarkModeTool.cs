@@ -93,6 +93,10 @@ public sealed class DarkModeTool : ITool, IHasState
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.System;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "Apps and the taskbar switch to light; open windows redraw.")
+        : CardTags.Line(true, "Apps and the taskbar switch to dark; open windows redraw.");
     public string Summary => "Flip Windows between dark and light mode — apps, the taskbar and Start together.";
     public string IconKey => "IconMoon";
     public string? Warning => null;

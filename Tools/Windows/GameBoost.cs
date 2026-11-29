@@ -427,6 +427,10 @@ public sealed class GameBoostTool : ITool, IHasState
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Gaming;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "The keeper stops and every priority it changed goes back.")
+        : CardTags.Line(true, "Games are raised and background apps lowered while they run, from every sign-in.");
     public string Summary => "Spot games from your Steam, Epic, GOG, Ubisoft, EA and Xbox libraries as they start, raise their priority and lower background apps until they exit.";
     public string IconKey => "IconPlay";
     public bool IsDestructive => false;

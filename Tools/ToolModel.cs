@@ -180,6 +180,12 @@ public interface ITool
     /// </summary>
     string? Effect(ToolState? state) => null;
 
+    /// <summary>Whether running it restarts Explorer or Finder. Shown as a tag on the card.</summary>
+    bool RestartsShell => false;
+
+    /// <summary>Whether it only takes effect after a restart. Shown as a tag on the card.</summary>
+    bool NeedsReboot => false;
+
     /// <summary>For an action: the verb on its button ("Flush", "Restart", "Open").</summary>
     string? ActionVerb => CardAudit.Verbs.TryGetValue(Id, out var verb) ? verb : null;
 

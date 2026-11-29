@@ -30,6 +30,11 @@ public sealed class NagleTool : ITool, IHasState
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Gaming;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "Small TCP packets are sent and acknowledged immediately.")
+        : CardTags.Line(true, "TCP batches small packets again.");
+    public bool NeedsReboot => true;
     public string Summary => "Send small TCP packets immediately instead of batching them, on every connected network interface.";
     public string IconKey => "IconNetwork";
     public bool IsDestructive => false;

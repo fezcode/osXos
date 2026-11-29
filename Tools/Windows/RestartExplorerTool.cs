@@ -20,6 +20,8 @@ public sealed class RestartExplorerTool : ITool
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => "Restart Explorer";
+
+    public string? Effect(ToolState? state) => "Ends and restarts Explorer; open File Explorer windows close.";
     public string Summary => "Restart the Windows shell to fix a stuck taskbar, tray or desktop.";
     public string IconKey => "IconRefresh";
     public string? Warning => "Every open File Explorer window closes. Nothing else is affected — your other applications and their unsaved work are untouched.";

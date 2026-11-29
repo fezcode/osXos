@@ -31,6 +31,8 @@ public sealed class IconCacheRebuildTool : ITool
     public OSKind Platform => OSKind.Linux;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => "Rebuild Icon Cache";
+
+    public string? Effect(ToolState? state) => "Rebuilds the GTK icon caches of your icon themes.";
     public string Summary => "Regenerate the GTK icon theme caches under your home directory.";
     public string IconKey => "IconImage";
     public string? Warning => null;

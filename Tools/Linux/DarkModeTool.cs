@@ -53,6 +53,10 @@ public sealed class DarkModeTool : ITool, IHasState
     public OSKind Platform => OSKind.Linux;
     public ToolCategory Category => ToolCategory.System;
     public string Name => CardNames.Switches[Id].Name;
+
+    public string? Effect(ToolState? state) => state?.Tone == StateTone.On
+        ? CardTags.Line(false, "Your desktop switches to its light colour scheme.")
+        : CardTags.Line(true, "Your desktop switches to its dark colour scheme.");
     public string Summary => "Flip the desktop between dark and light — KDE Plasma's colour scheme, or GNOME's style preference.";
     public string IconKey => "IconMoon";
     public string? Warning => null;

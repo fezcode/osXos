@@ -119,3 +119,41 @@ public static class CardAudit
         : Actions.Contains(id) ? CardInteraction.Action
         : CardInteraction.Window;
 }
+
+/// <summary>A small fact shown on a switch or action card, so its one click is never a surprise.</summary>
+public enum CardTag
+{
+    /// <summary>Windows will ask for administrator rights.</summary>
+    Admin,
+
+    /// <summary>Explorer (or Finder) restarts, closing its windows.</summary>
+    RestartsExplorer,
+
+    /// <summary>Only takes effect after a restart.</summary>
+    NeedsReboot,
+
+    /// <summary>What it controls does not exist on this machine.</summary>
+    NotOnThisPC,
+
+    /// <summary>The tool carries a warning; its text is the tag's tooltip.</summary>
+    Caution,
+}
+
+public static class CardTags
+{
+    /// <summary>The tags a card shows, from what the tool already declares.</summary>
+    public static IReadOnlyList<CardTag> For(ITool tool, ToolState? state)
+    {
+        var tags = new List<CardTag>();
+        if (tool.RequiresElevation) tags.Add(CardTag.Admin);
+        if (tool.RestartsShell) tags.Add(CardTag.RestartsExplorer);
+        if (tool.NeedsReboot) tags.Add(CardTag.NeedsReboot);
+        if (state?.Tone == StateTone.Unavailable) tags.Add(CardTag.NotOnThisPC);
+        if (tool.Warning is not null) tags.Add(CardTag.Caution);
+        return tags;
+    }
+
+    /// <summary>"Turns on: " or "Turns off: " and the text, its first letter lowered.</summary>
+    public static string Line(bool turnsOn, string text) =>
+        (turnsOn ? "Turns on: " : "Turns off: ") + (text.Length > 0 ? char.ToLowerInvariant(text[0]) + text[1..] : text);
+}

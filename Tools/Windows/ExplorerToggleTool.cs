@@ -41,6 +41,8 @@ public sealed class ExplorerToggleTool : ITool, IHasState
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
     public string Name => _toggle.Name;
+
+    public string? Effect(ToolState? state) => CardTags.Line(!On, _toggle.Feature + (On ? " goes away." : " appears."));
     public string Summary => _toggle.Summary;
     public string IconKey => _toggle.IconKey;
     public string? Warning => null;

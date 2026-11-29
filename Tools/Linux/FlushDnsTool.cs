@@ -22,6 +22,8 @@ public sealed class FlushDnsTool : ITool
     public OSKind Platform => OSKind.Linux;
     public ToolCategory Category => ToolCategory.Network;
     public string Name => "Flush DNS Cache";
+
+    public string? Effect(ToolState? state) => "Clears systemd-resolved's DNS cache (resolvectl flush-caches).";
     public string Summary => "Clear the systemd-resolved cache so names resolve fresh.";
     public string IconKey => "IconNetwork";
     public string? Warning => null;
