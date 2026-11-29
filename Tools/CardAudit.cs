@@ -162,7 +162,7 @@ public static class CardTags
         return tags;
     }
 
-    /// <summary>"Turns on: " or "Turns off: " and the text, its first letter lowered.</summary>
+    /// <summary>"Turns on: " or "Turns off: " and the text, its first letter capitalised (never lowered: "Game Bar", "WinUtil").</summary>
     public static string Line(bool turnsOn, string text) =>
-        (turnsOn ? "Turns on: " : "Turns off: ") + (text.Length > 0 ? char.ToLowerInvariant(text[0]) + text[1..] : text);
+        (turnsOn ? "Turns on: " : "Turns off: ") + (text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text);
 }

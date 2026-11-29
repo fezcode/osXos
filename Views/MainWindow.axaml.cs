@@ -25,6 +25,9 @@ public partial class MainWindow : Window
 
         // The view model is attached after the constructor runs, so both the remembered
         // sidebar width and the tool-window hook have to be applied when it arrives.
+        // A picker option that cannot be taken back lightly asks here first.
+        CardDialogs.Confirm = ConfirmAsync;
+
         DataContextChanged += (_, _) =>
         {
             ApplySidebarWidth();
@@ -40,6 +43,49 @@ public partial class MainWindow : Window
     {
         var window = new ToolWindow { DataContext = vm };
         await window.ShowDialog(this);
+    }
+
+    /// <summary>A small modal with the consequence in words, Cancel and Continue. Cancel is the default.</summary>
+    Task<bool> ConfirmAsync(string text)
+    {
+        var dialog = new Window
+        {
+            Title = "osXos",
+            Width = 460,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        dialog.Bind(BackgroundProperty, dialog.GetResourceObservable("BgElevated"));
+
+        var cancel = new Button { Content = "Cancel", IsDefault = false, IsCancel = true };
+        cancel.Classes.Add("Ghost");
+        cancel.Click += (_, _) => dialog.Close(false);
+        var proceed = new Button { Content = "Continue" };
+        proceed.Classes.Add("Accent");
+        proceed.Click += (_, _) => dialog.Close(true);
+
+        var message = new TextBlock { Text = text, TextWrapping = Avalonia.Media.TextWrapping.Wrap, FontSize = 13 };
+        message.Bind(TextBlock.ForegroundProperty, dialog.GetResourceObservable("Text"));
+
+        dialog.Content = new StackPanel
+        {
+            Margin = new Thickness(24),
+            Spacing = 18,
+            Children =
+            {
+                message,
+                new StackPanel
+                {
+                    Orientation = Avalonia.Layout.Orientation.Horizontal,
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+                    Spacing = 8,
+                    Children = { cancel, proceed },
+                },
+            },
+        };
+        return dialog.ShowDialog<bool>(this);
     }
 
     ColumnDefinition? SidebarColumn =>

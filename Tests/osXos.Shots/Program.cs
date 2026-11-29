@@ -111,6 +111,37 @@ static class Program
                 new MainWindow { DataContext = vm }, 1180, 900);
         }
 
+        // Switch, action and picker cards, in the default palette and Operation Theatre:
+        // the whole Network page (its DNS picker sits below the fold), and a page of
+        // cards caught mid-flip, after a failure and after a flip that needs a reboot.
+        foreach (var theme in new[] { "default", "operation-theatre" })
+        {
+            var netVm = new MainWindowViewModel(services);
+            ThemeManager.ApplyTheme(ThemeCatalog.FindTheme(theme));
+            netVm.SelectedNav = netVm.NavItems.First(n => n.Name == "Network");
+            if (netVm.SelectedNav.Vm is CategoryViewModel net) net.RefreshStates();
+            Pump();
+            Shoot($"cards-network-{theme}", new MainWindow { DataContext = netVm }, 1180, 2700);
+
+            var busy = new CardStub("stub.busy", "Toggle Telemetry", hang: true);
+            var failed = new CardStub("stub.failed", "Toggle IPv6", fail: true);
+            var reboot = new CardStub("stub.reboot", "Toggle Hardware-Accelerated GPU Scheduling", reboot: true);
+            var page = new CategoryViewModel(CategoryCatalog.Find(OSKind.Windows, ToolCategory.Gaming)!, OSKind.Windows,
+                new ITool[] { busy, failed, reboot }, _ => Task.CompletedTask,
+                // Its own gate, wide enough that the hanging stub does not hold up the other two.
+                runner: new CardRunner(new SemaphoreSlim(3, 3)));
+            page.RefreshStates();
+            Pump();
+            foreach (var card in page.Cards.OfType<ToolCardViewModel>()) _ = card.FlipAsync();
+            Pump();
+            Shoot($"cards-states-{theme}", new Window
+            {
+                Content = new CategoryView { DataContext = page },
+                Background = Avalonia.Media.Brushes.Transparent,
+            }, 1000, 640);
+        }
+        ThemeManager.ApplyTheme(ThemeCatalog.FindTheme("default"));
+
         // Settings, and the main window with About open.
         var settingsVm = new MainWindowViewModel(services);
         settingsVm.SelectedNav = settingsVm.NavItems[^1];
@@ -350,6 +381,50 @@ static class Program
         if (close) window.Close();
 
         Console.WriteLine($"  {name}.png");
+    }
+
+    /// <summary>A switch whose flip hangs, fails, or succeeds needing a reboot — for the card-state shots.</summary>
+    sealed class CardStub : ITool, IHasState
+    {
+        readonly bool _hang, _fail;
+        bool _on;
+
+        public CardStub(string id, string name, bool hang = false, bool fail = false, bool reboot = false)
+        {
+            Id = id;
+            Name = name;
+            _hang = hang;
+            _fail = fail;
+            NeedsReboot = reboot;
+        }
+
+        public string Id { get; }
+        public string Name { get; }
+        public OSKind Platform => OSKind.Windows;
+        public ToolCategory Category => ToolCategory.Gaming;
+        public string Summary => "A switch on a card, caught in one of the states a flip can leave it in.";
+        public string IconKey => "IconPlay";
+        public string? Warning => null;
+        public bool IsDestructive => false;
+        public bool RequiresElevation => true;
+        public bool NeedsReboot { get; }
+        public CardInteraction Interaction => CardInteraction.Switch;
+        public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[] { new("Step", "Detail") };
+        public string? Effect(ToolState? state) => _on ? "Turns off: puts Windows back." : "Turns on: sets the values.";
+
+        public Task<ToolState> ReadStateAsync(CancellationToken ct) =>
+            Task.FromResult(_on ? new ToolState("On", StateTone.On) : new ToolState("Off", StateTone.Off));
+
+        public Task<ToolPreview> InspectAsync(CancellationToken ct) =>
+            Task.FromResult(new ToolPreview(new[] { new PreviewItem("value") }, "will flip"));
+
+        public async Task<ToolResult> RunAsync(ToolPreview preview, CancellationToken ct, IProgress<ToolProgress>? progress = null)
+        {
+            if (_hang) await Task.Delay(Timeout.Infinite, ct);
+            if (_fail) return ToolResult.Failure("The setting did not change", "reg import exited with code 1.");
+            _on = true;
+            return ToolResult.Success("Done");
+        }
     }
 
     /// <summary>A preview with tens of thousands of rows, to prove the list virtualizes.</summary>

@@ -99,6 +99,19 @@ public sealed class WinUtilScriptTool : ITool, IHasState
     public IReadOnlyList<ToolStep> Steps => _entry.Steps;
     public bool NeedsReboot => _entry.NeedsRestart;
 
+    /// <summary>"Sets 2 registry values, sets 3 service start types and runs WinUtil's script."</summary>
+    string Changes()
+    {
+        static string Count(int n, string one) => $"{n} {one}{(n == 1 ? "" : "s")}";
+        var parts = new List<string>();
+        if (_entry.Registry.Count > 0) parts.Add("sets " + Count(_entry.Registry.Count, "registry value"));
+        if (_entry.Services.Count > 0) parts.Add("sets " + Count(_entry.Services.Count, "service start type"));
+        if (_entry.Script is not null) parts.Add("runs WinUtil's script");
+        if (parts.Count == 0) return _entry.Summary;
+        var text = parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
+        return text + " — every one listed on Review.";
+    }
+
     /// <summary>
     /// What the next press or flip does. Features only ever turn on; a toggle either
     /// applies WinUtil's change or puts back what it changed.
@@ -113,7 +126,7 @@ public sealed class WinUtilScriptTool : ITool, IHasState
                 var applied = state is { } s && (_entry.IsPreference ? s.Tone == StateTone.On : s.Tone == StateTone.Off);
                 var undo = "Puts back the values and start types it changed" + (_entry.UndoScript is null ? "." : ", and runs WinUtil's undo script.");
                 var switchOn = _entry.IsPreference ? applied : !applied;
-                return CardTags.Line(!switchOn, applied ? undo : _entry.Summary);
+                return CardTags.Line(!switchOn, applied ? undo : Changes());
             default:
                 return _entry.Summary;
         }

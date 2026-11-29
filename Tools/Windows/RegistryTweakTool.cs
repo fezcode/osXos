@@ -132,6 +132,14 @@ public sealed class RegistryTweakTool : ITool, IHasState
     {
         var applied = Applied;
         var switchOn = _tweak.IsPreference ? applied : !applied;
+        // WinUtil's tweaks carry generic texts ("WinUtil's values are set"), so their
+        // line names the values instead; osXos's own say what changes in words.
+        if (_tweak.Source is not null)
+        {
+            var shown = _tweak.Values.Take(3).Select(v => $"{v.Name} = {(applied ? v.Original ?? "removed" : v.Value)}");
+            var more = _tweak.Values.Count > 3 ? $" and {_tweak.Values.Count - 3} more" : "";
+            return CardTags.Line(!switchOn, (applied ? "Puts back " : "Sets ") + string.Join(", ", shown) + more + ".");
+        }
         return CardTags.Line(!switchOn, applied ? _tweak.RevertedText : _tweak.AppliedText);
     }
 

@@ -792,6 +792,40 @@
             <Setter Property="Foreground" Value="{DynamicResource Gold}"/>
         </Style>
 
+        <!-- A switch card's status in words: the same tones as the state pills, as ink. -->
+        <Style Selector="TextBlock.cardStatus">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="MinWidth" Value="64"/>
+        </Style>
+        <Style Selector="TextBlock.cardStatus.on"><Setter Property="Foreground" Value="{DynamicResource Cyan}"/></Style>
+        <Style Selector="TextBlock.cardStatus.partial"><Setter Property="Foreground" Value="{DynamicResource Gold}"/></Style>
+        <Style Selector="TextBlock.cardStatus.unavailable">
+            <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+        </Style>
+
+        <!-- The card switch: Fluent's ToggleSwitch without its On/Off words (the status
+             label says it), filled with the theme's highlight when on. -->
+        <Style Selector="ToggleSwitch.cardSwitch">
+            <Setter Property="OnContent" Value="{x:Null}"/>
+            <Setter Property="OffContent" Value="{x:Null}"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="ToggleSwitch.cardSwitch:checked /template/ Border#SwitchKnobBounds">
+            <Setter Property="Background" Value="{DynamicResource Cyan}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Cyan}"/>
+        </Style>
+        <Style Selector="ToggleSwitch.cardSwitch /template/ Border#OuterBorder">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBright}"/>
+        </Style>
+        <Style Selector="ToggleSwitch.cardSwitch /template/ Ellipse#SwitchKnobOff">
+            <Setter Property="Fill" Value="{DynamicResource Muted}"/>
+        </Style>
+
         <Style Selector="Border.heroCard">
             <Setter Property="Background" Value="{DynamicResource BgElevated}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource LineBright}"/>

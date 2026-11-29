@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OsXos.ViewModels"
+             x:Class="OsXos.Views.PickerCard"
+             x:DataType="vm:PickerCardViewModel">
+
+  <!-- A family of exclusive options — DNS providers, Windows Update modes — as one
+       card: what the machine is on now, and a dropdown that applies another. -->
+  <UserControl.Styles>
+    <Style Selector="Border.cardRow"><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style Selector=":is(UserControl).theatre Border.cardRow"><Setter Property="Margin" Value="0"/></Style>
+    <Style Selector="TextBlock.message">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Foreground" Value="{DynamicResource Cyan}"/>
+    </Style>
+    <Style Selector="TextBlock.message.error"><Setter Property="Foreground" Value="{DynamicResource Red}"/></Style>
+  </UserControl.Styles>
+
+  <Border Classes="card toolCard cardRow">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+      <Border Classes="toolIcon" Width="36" Height="36" CornerRadius="{DynamicResource CornerRadius9}" Margin="0,0,14,0"
+              Background="{DynamicResource SurfaceHover}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+              VerticalAlignment="Top">
+        <PathIcon Data="{Binding Icon}" Width="16" Height="16" Foreground="{DynamicResource Accent}"/>
+      </Border>
+      <TextBlock Grid.Column="0" Classes="toolNumber" Text="{Binding NumberText}"/>
+
+      <StackPanel Grid.Column="1" Classes="toolCopy" VerticalAlignment="Center">
+        <TextBlock Classes="toolName" Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource Text}"/>
+        <TextBlock Text="{Binding Summary}" FontSize="12" Classes="muted" TextWrapping="Wrap"/>
+        <ItemsControl ItemsSource="{Binding TagItems}" Margin="0,3,0,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TagItem">
+              <Border Classes="pill" Classes.admin="{Binding Warn}" Margin="0,2,6,0" ToolTip.Tip="{Binding Tip}">
+                <TextBlock Text="{Binding Text}"/>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="message" Classes.error="{Binding MessageIsError}" Text="{Binding Message}"
+                   IsVisible="{Binding HasMessage}" ToolTip.Tip="{Binding MessageDetail}"/>
+      </StackPanel>
+
+      <TextBlock Grid.Column="2" Classes="cardStatus" Text="{Binding StatusText}" VerticalAlignment="Center"
+                 Margin="14,0,10,0" ToolTip.Tip="{Binding Detail}"/>
+
+      <ComboBox Grid.Column="3" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}"
+                IsEnabled="{Binding !Busy}" MinWidth="190" VerticalAlignment="Center"
+                PlaceholderText="Choose…"/>
+    </Grid>
+  </Border>
+</UserControl>

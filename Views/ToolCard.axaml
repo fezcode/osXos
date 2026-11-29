@@ -1,0 +1,130 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OsXos.ViewModels"
+             x:Class="OsXos.Views.ToolCard"
+             x:DataType="vm:ToolCardViewModel">
+
+  <!-- One tool on a category or search page. A Window tool keeps today's card — the
+       whole card opens its window. A switch or action is used where it sits: the
+       card says what the click does, tags what it costs, and keeps the arrow for
+       the full explanation. -->
+  <UserControl.Styles>
+    <Style Selector="Border.cardRow"><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style Selector=":is(UserControl).theatre Border.cardRow"><Setter Property="Margin" Value="0"/></Style>
+    <Style Selector="TextBlock.effect">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Opacity" Value="0.82"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.message">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Foreground" Value="{DynamicResource Cyan}"/>
+    </Style>
+    <Style Selector="TextBlock.message.error"><Setter Property="Foreground" Value="{DynamicResource Red}"/></Style>
+    <Style Selector="Button.cardArrow">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="Margin" Value="10,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- Window tools: unchanged. -->
+    <Button Classes="CardHit toolRow" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch"
+            IsVisible="{Binding IsWindow}">
+      <Border Classes="card toolCard">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+          <Border Classes="toolIcon" Width="36" Height="36" CornerRadius="{DynamicResource CornerRadius9}" Margin="0,0,14,0"
+                  Background="{DynamicResource SurfaceHover}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                  VerticalAlignment="Center">
+            <PathIcon Data="{Binding Icon}" Width="16" Height="16" Foreground="{DynamicResource Accent}"/>
+          </Border>
+          <TextBlock Grid.Column="0" Classes="toolNumber" Text="{Binding NumberText}"/>
+          <StackPanel Grid.Column="1" Classes="toolCopy" VerticalAlignment="Center">
+            <TextBlock Classes="toolName" Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource Text}"/>
+            <TextBlock Text="{Binding Summary}" FontSize="12" Classes="muted" TextWrapping="Wrap"/>
+          </StackPanel>
+          <Border Grid.Column="2" Classes="pill" Margin="14,0,0,0"
+                  Classes.on="{Binding State.IsOn}" Classes.partial="{Binding State.IsPartial}"
+                  Classes.unavailable="{Binding State.IsUnavailable}"
+                  IsVisible="{Binding State.HasState}" ToolTip.Tip="{Binding State.Detail}">
+            <TextBlock Text="{Binding State.Label}"/>
+          </Border>
+          <Border Grid.Column="3" Classes="pill readonly" Margin="10,0,0,0" IsVisible="{Binding IsReadOnly}"
+                  ToolTip.Tip="This tool only reports. Running it changes nothing on the machine.">
+            <TextBlock Text="Read-only"/>
+          </Border>
+          <!-- The step count doubles as a promise: this tool explains itself before it does anything. -->
+          <Border Grid.Column="4" Classes="stepBadge" Background="{DynamicResource SurfaceHover}" CornerRadius="{DynamicResource CornerRadius5}"
+                  Padding="8,3" BorderBrush="{DynamicResource Line}" BorderThickness="1" VerticalAlignment="Center" Margin="14,0,0,0"
+                  ToolTip.Tip="Opens a window that explains each step before anything runs.">
+            <TextBlock Text="{Binding StepCountText}" FontSize="10" Classes="mono dim"/>
+          </Border>
+          <TextBlock Grid.Column="5" Classes="theatreArrow" Text="↗"/>
+          <PathIcon Grid.Column="5" Classes="rowChevron" Data="{StaticResource IconChevronRight}"
+                    Width="12" Height="12" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="12,0,2,0"/>
+        </Grid>
+      </Border>
+    </Button>
+
+    <!-- Switches and actions: used in place. -->
+    <Border Classes="card toolCard cardRow" IsVisible="{Binding !IsWindow}">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <Border Classes="toolIcon" Width="36" Height="36" CornerRadius="{DynamicResource CornerRadius9}" Margin="0,0,14,0"
+                Background="{DynamicResource SurfaceHover}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                VerticalAlignment="Top">
+          <PathIcon Data="{Binding Icon}" Width="16" Height="16" Foreground="{DynamicResource Accent}"/>
+        </Border>
+        <TextBlock Grid.Column="0" Classes="toolNumber" Text="{Binding NumberText}"/>
+
+        <StackPanel Grid.Column="1" Classes="toolCopy" VerticalAlignment="Center">
+          <TextBlock Classes="toolName" Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource Text}"/>
+          <TextBlock Text="{Binding Summary}" FontSize="12" Classes="muted" TextWrapping="Wrap"/>
+          <TextBlock Classes="effect" Text="{Binding Effect}" IsVisible="{Binding HasEffect}"/>
+          <ItemsControl ItemsSource="{Binding TagItems}" IsVisible="{Binding HasTags}" Margin="0,3,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TagItem">
+                <Border Classes="pill" Classes.admin="{Binding Warn}" Margin="0,2,6,0" ToolTip.Tip="{Binding Tip}">
+                  <TextBlock Text="{Binding Text}"/>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="message" Classes.error="{Binding MessageIsError}" Text="{Binding Message}"
+                     IsVisible="{Binding HasMessage}" ToolTip.Tip="{Binding MessageDetail}"/>
+        </StackPanel>
+
+        <!-- The status in words, beside the switch: what is true right now. -->
+        <TextBlock Grid.Column="2" Classes="cardStatus" Text="{Binding StatusText}" VerticalAlignment="Center"
+                   Margin="14,0,10,0" IsVisible="{Binding IsSwitch}"
+                   Classes.on="{Binding State.IsOn}" Classes.partial="{Binding State.IsPartial}"
+                   Classes.unavailable="{Binding State.IsUnavailable}" ToolTip.Tip="{Binding State.Detail}"/>
+
+        <Panel Grid.Column="3" VerticalAlignment="Center">
+          <ToggleSwitch Classes="cardSwitch" IsVisible="{Binding IsSwitch}"
+                        IsChecked="{Binding SwitchOn, Mode=OneWay}" IsEnabled="{Binding SwitchEnabled}"
+                        Command="{Binding FlipCommand}" ToolTip.Tip="{Binding DisabledReason}"/>
+          <Button Classes="Ghost" IsVisible="{Binding IsAction}" Content="{Binding ActionVerb}"
+                  Command="{Binding ActCommand}" IsEnabled="{Binding !Busy}" Margin="14,0,0,0"/>
+        </Panel>
+
+        <Button Grid.Column="4" Classes="cardArrow" Command="{Binding OpenCommand}"
+                ToolTip.Tip="Open the full explanation and review.">
+          <Panel>
+            <TextBlock Classes="theatreArrow" Text="↗" Margin="0"/>
+            <PathIcon Classes="rowChevron" Data="{StaticResource IconChevronRight}" Width="12" Height="12"
+                      Foreground="{DynamicResource Dim}" Margin="0"/>
+          </Panel>
+        </Button>
+      </Grid>
+    </Border>
+  </Panel>
+</UserControl>

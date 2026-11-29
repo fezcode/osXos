@@ -185,4 +185,25 @@ public class CardAuditTests
         Assert.Contains(CardTag.NotOnThisPC, await Tags("windows.recall-off"));
         Assert.Contains(CardTag.Caution, await Tags("windows.mpo-off"));
     }
+
+    [Fact]
+    public async Task A_winutil_tweak_line_names_its_values_and_keeps_capitals()
+    {
+        var delivery = All().Single(t => t.Id == "windows.tweak-delivery-optimization");
+        var line = delivery.Effect(await StateOf(delivery))!;
+        Assert.Contains("DODownloadMode", line);
+        Assert.DoesNotContain("WinUtil's values", line);
+
+        var dvr = All().Single(t => t.Id == "windows.game-dvr-off");
+        Assert.Contains("Game Bar", dvr.Effect(await StateOf(dvr)));
+    }
+
+    [Fact]
+    public async Task A_winutil_script_switch_says_what_it_changes_rather_than_repeating_its_summary()
+    {
+        var ipv6 = All().Single(t => t.Id == "windows.winutil-ipv6");
+        var line = ipv6.Effect(await StateOf(ipv6))!;
+        Assert.DoesNotContain(ipv6.Summary, line);
+        Assert.Matches("registry value|service|script", line);
+    }
 }

@@ -55,6 +55,7 @@ public sealed class PickerCardViewModel : CardViewModelBase
     public StreamGeometry Icon { get; }
     public IReadOnlyList<PickerOption> Options { get; }
     public IReadOnlyList<CardTag> Tags { get; }
+    public IReadOnlyList<TagItem> TagItems => Tags.Select(t => TagItem.For(t, null, null)).ToList();
 
     PickerOption? _selected;
     /// <summary>The option the machine is on. Set by the dropdown, which runs it.</summary>

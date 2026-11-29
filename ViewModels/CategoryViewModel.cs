@@ -6,6 +6,21 @@ using ReactiveUI;
 
 namespace OsXos.ViewModels;
 
+/// <summary>A tag on a card, in words, with its longer explanation as tooltip. Warn tags take the gold ink.</summary>
+public sealed record TagItem(string Text, string? Tip, bool Warn = false)
+{
+    public static TagItem For(CardTag tag, ITool? tool, ToolState? state) => tag switch
+    {
+        CardTag.Admin => new("Admin", "Windows asks for administrator rights when you flip it.", Warn: true),
+        CardTag.RestartsExplorer => tool?.Platform == OSKind.MacOS
+            ? new("Restarts Finder", "Finder restarts so the change shows, closing its windows.")
+            : new("Restarts Explorer", "Explorer restarts so the change shows, closing File Explorer windows."),
+        CardTag.NeedsReboot => new("Needs reboot", "Takes effect after you restart the computer."),
+        CardTag.NotOnThisPC => new("Not on this PC", state?.Detail),
+        _ => new("Caution", tool?.Warning, Warn: true),
+    };
+}
+
 /// <summary>What every card on a category or search page has: a number, a busy flag and an inline message.</summary>
 public abstract class CardViewModelBase : ViewModelBase
 {
@@ -136,7 +151,8 @@ public sealed class ToolCardViewModel : CardViewModelBase
     public string? Effect => IsWindow ? null : Tool.Effect(State.State);
     public bool HasEffect => !string.IsNullOrEmpty(Effect) && Effect != Summary;
     public IReadOnlyList<CardTag> Tags => IsWindow ? Array.Empty<CardTag>() : CardTags.For(Tool, State.State);
-    public string? CautionText => Tool.Warning;
+    public IReadOnlyList<TagItem> TagItems => Tags.Select(t => TagItem.For(t, Tool, State.State)).ToList();
+    public bool HasTags => TagItems.Count > 0;
 
     public int StepCount => Tool.Steps.Count;
     public string StepCountText => $"{Tool.Steps.Count} steps";
@@ -182,6 +198,8 @@ public sealed class ToolCardViewModel : CardViewModelBase
         this.RaisePropertyChanged(nameof(Effect));
         this.RaisePropertyChanged(nameof(HasEffect));
         this.RaisePropertyChanged(nameof(Tags));
+        this.RaisePropertyChanged(nameof(TagItems));
+        this.RaisePropertyChanged(nameof(HasTags));
     }
 }
 

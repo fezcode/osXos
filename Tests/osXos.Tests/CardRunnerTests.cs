@@ -204,6 +204,18 @@ public class CardRunnerTests
         Assert.False(card.MessageIsError);
     }
 
+    [Fact]
+    public async Task Tag_items_read_in_words_with_the_warning_as_tooltip()
+    {
+        var mpo = TestCatalog.Windows().Single(t => t.Id == "windows.mpo-off");
+        var card = Card(mpo);
+        await card.State.LoadAsync(mpo);
+
+        Assert.Equal(new[] { "Admin", "Needs reboot", "Caution" }, card.TagItems.Select(t => t.Text));
+        Assert.Equal(mpo.Warning, card.TagItems.Single(t => t.Text == "Caution").Tip);
+        Assert.Empty(Card(TestCatalog.Windows().Single(t => t.Id == "windows.temp-folder")).TagItems);
+    }
+
     // ---------------------------------------------------------------- pickers --
 
     static (PickerCardViewModel Picker, List<ControlledTool> Options) Picker(PickerSpec spec, Func<string, Task<bool>> confirm)

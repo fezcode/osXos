@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:OsXos.ViewModels"
+             xmlns:views="using:OsXos.Views"
              xmlns:services="using:OsXos.Services"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -149,57 +150,10 @@
         </Border>
 
         <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding HasResults}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:ToolCardViewModel">
-              <Button Classes="CardHit toolRow" Command="{Binding OpenCommand}"
-                      HorizontalAlignment="Stretch">
-                <Border Classes="card toolCard">
-                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
-                    <Border Classes="toolIcon" Width="36" Height="36" CornerRadius="{DynamicResource CornerRadius9}" Margin="0,0,14,0"
-                            Background="{DynamicResource SurfaceHover}"
-                            BorderBrush="{DynamicResource Line}" BorderThickness="1"
-                            VerticalAlignment="Center">
-                      <PathIcon Data="{Binding Icon}" Width="16" Height="16"
-                                Foreground="{DynamicResource Accent}"/>
-                    </Border>
-
-                    <TextBlock Grid.Column="0" Classes="toolNumber" Text="{Binding NumberText}"/>
-
-                  <StackPanel Grid.Column="1" Classes="toolCopy" VerticalAlignment="Center">
-                      <TextBlock Classes="toolName" Text="{Binding Name}" FontSize="14"
-                                 Foreground="{DynamicResource Text}"/>
-                      <TextBlock Text="{Binding Summary}" FontSize="12" Classes="muted"
-                                 TextWrapping="Wrap"/>
-                    </StackPanel>
-
-                    <Border Grid.Column="2" Classes="pill" Margin="14,0,0,0"
-                            Classes.on="{Binding State.IsOn}" Classes.partial="{Binding State.IsPartial}"
-                            Classes.unavailable="{Binding State.IsUnavailable}"
-                            IsVisible="{Binding State.HasState}" ToolTip.Tip="{Binding State.Detail}">
-                      <TextBlock Text="{Binding State.Label}"/>
-                    </Border>
-
-                    <Border Grid.Column="3" Classes="pill readonly" Margin="10,0,0,0"
-                            IsVisible="{Binding IsReadOnly}"
-                            ToolTip.Tip="This tool only reports. Running it changes nothing on the machine.">
-                      <TextBlock Text="Read-only"/>
-                    </Border>
-
-                    <Border Grid.Column="4" Classes="stepBadge" Background="{DynamicResource SurfaceHover}" CornerRadius="{DynamicResource CornerRadius5}"
-                            Padding="8,3" BorderBrush="{DynamicResource Line}" BorderThickness="1"
-                            VerticalAlignment="Center" Margin="14,0,0,0">
-                      <TextBlock Text="{Binding StepCountText}" FontSize="10" Classes="mono dim"/>
-                    </Border>
-
-                    <TextBlock Grid.Column="5" Classes="theatreArrow" Text="↗"/>
-                  <PathIcon Grid.Column="5" Classes="rowChevron" Data="{StaticResource IconChevronRight}"
-                              Width="12" Height="12" Foreground="{DynamicResource Dim}"
-                              VerticalAlignment="Center" Margin="12,0,2,0"/>
-                  </Grid>
-                </Border>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
+          <ItemsControl.DataTemplates>
+            <DataTemplate DataType="vm:ToolCardViewModel"><views:ToolCard/></DataTemplate>
+            <DataTemplate DataType="vm:PickerCardViewModel"><views:PickerCard/></DataTemplate>
+          </ItemsControl.DataTemplates>
         </ItemsControl>
       </StackPanel>
     </ScrollViewer>
