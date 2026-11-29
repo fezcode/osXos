@@ -118,12 +118,18 @@ to 0, redraws the taskbar"), tags, the switch, and the arrow to the full window.
   `RestartsExplorer` → *Restarts Explorer*; `NeedsRestart` → *Needs reboot*;
   `StateTone.Unavailable` → *Not on this PC*; a tool's `Warning`/`Caution` becomes the
   tooltip of a small caution tag.
-- The existing state pill is replaced by the switch for switch cards.
+- The current status stays visible as text beside the switch — the existing state
+  label ("Copilot on", "Recall off", "Partly applied", "Not on this PC"), coloured by
+  tone as the pill is today, with its detail as tooltip. The user asked for it
+  explicitly ("with their current status shown"): the switch shows position, the
+  label says in words what is true right now. It updates after every flip from the
+  re-read state, and reads "Working…" while a flip runs.
 
 For an **Action**: name, summary, effect line, tags, a button labelled with the verb
 ("Flush", "Restart", "Create", "Open"), and the arrow.
 
-For a **Picker**: name, summary, the current choice read from the system, a dropdown
+For a **Picker**: name, summary, the current choice read from the system shown as
+the same status label ("Cloudflare", "Automatic", "Custom"), a dropdown
 of the options, tags, and the arrow (opens the window for the selected option).
 
 For **Window**: today's card, unchanged.
