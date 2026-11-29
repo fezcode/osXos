@@ -18,7 +18,7 @@
   </UserControl.Styles>
 
   <Border Classes="card toolCard cardRow">
-    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
       <Border Classes="toolIcon" Width="36" Height="36" CornerRadius="{DynamicResource CornerRadius9}" Margin="0,0,14,0"
               Background="{DynamicResource SurfaceHover}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
               VerticalAlignment="Top">
@@ -51,6 +51,16 @@
       <ComboBox Grid.Column="3" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}"
                 IsEnabled="{Binding !Busy}" MinWidth="190" VerticalAlignment="Center"
                 PlaceholderText="Choose…"/>
+
+      <Button Grid.Column="4" Background="Transparent" BorderThickness="0" Padding="8,6" Margin="10,0,0,0"
+              VerticalAlignment="Center" Cursor="Hand" Command="{Binding OpenCommand}"
+              ToolTip.Tip="Open the full explanation and review of the selected option.">
+        <Panel>
+          <TextBlock Classes="theatreArrow" Text="↗" Margin="0"/>
+          <PathIcon Classes="rowChevron" Data="{StaticResource IconChevronRight}" Width="12" Height="12"
+                    Foreground="{DynamicResource Dim}" Margin="0"/>
+        </Panel>
+      </Button>
     </Grid>
   </Border>
 </UserControl>

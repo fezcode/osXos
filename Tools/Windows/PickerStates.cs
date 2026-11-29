@@ -62,6 +62,10 @@ public static class PickerStates
 
         if (noAuto is 1)
             return Task.FromResult(new PickerState("windows.winutil-updates-disable", "Disabled", "Automatic updates are turned off by policy."));
+        // WinUtil's Security Only script removes NoAutoUpdate, sets AUOptions = 3 and turns
+        // driver updates off; that combination is its own, not "something else".
+        if (noAuto is null && noDrivers is 1 && auOptions is null or 3)
+            return Task.FromResult(new PickerState("windows.winutil-updates-security", "Security only", "Driver updates through Windows Update are off."));
         if (noAuto is not null || auOptions is not null)
             return Task.FromResult(new PickerState(null, "Custom",
                 $"Windows Update policy is set by something else (NoAutoUpdate = {noAuto ?? "not set"}, AUOptions = {auOptions ?? "not set"})."));

@@ -71,6 +71,10 @@ public abstract class CardViewModelBase : ViewModelBase
         MessageDetail = outcome.Result is { } r ? string.Join(Environment.NewLine, new[] { r.Headline }.Concat(r.Lines)) : null;
         switch (outcome.Kind)
         {
+            case CardOutcomeKind.Ignored:
+                Message = null;
+                MessageIsError = false;
+                break;
             case CardOutcomeKind.Done:
                 Message = success;
                 MessageIsError = false;
@@ -91,7 +95,8 @@ public abstract class CardViewModelBase : ViewModelBase
 public sealed class ToolCardViewModel : CardViewModelBase
 {
     readonly CardRunner _runner;
-    bool _lastOn;
+    bool _known;        // the last position read from the system
+    bool _shown;        // what the switch shows: the click, until the system answers
     bool _stateFailed;
     string? _blocked;
 
@@ -122,8 +127,22 @@ public sealed class ToolCardViewModel : CardViewModelBase
     /// <summary>The setting's current state, for tools that have one. Filled in when the page opens.</summary>
     public StateBadge State { get; } = new();
 
-    /// <summary>Where the switch sits: the state read from the system, never the position clicked.</summary>
-    public bool SwitchOn => State.State is { } s ? s.Tone == StateTone.On : _lastOn;
+    /// <summary>
+    /// Where the switch sits. Bound TwoWay: a click sets it, which starts the flip;
+    /// when the flip ends it is set back to what the system reports - or, if that
+    /// cannot be read, to where it was before the click - never left at the click.
+    /// </summary>
+    public bool SwitchOn
+    {
+        get => _shown;
+        set
+        {
+            if (value == _shown) return;
+            _shown = value;
+            this.RaisePropertyChanged();
+            if (!Busy) _ = FlipAsync();
+        }
+    }
 
     /// <summary>The state in words beside the switch; "Working…" while a flip runs, "Unknown" if it could not be read back.</summary>
     public string StatusText => Busy ? "Working…"
@@ -165,11 +184,19 @@ public sealed class ToolCardViewModel : CardViewModelBase
     public async Task FlipAsync()
     {
         if (Busy) return;
-        _lastOn = SwitchOn;
+        var before = _known;
         SetBusy(true);
         Message = null;
 
         var outcome = await _runner.RunAsync(Tool).ConfigureAwait(true);
+        if (outcome.Kind == CardOutcomeKind.Ignored)
+        {
+            // The same tool is already running from another card: this click did nothing.
+            SetBusy(false);
+            _shown = before;
+            this.RaisePropertyChanged(nameof(SwitchOn));
+            return;
+        }
         if (outcome.Kind == CardOutcomeKind.Blocked) _blocked = outcome.Message;
 
         if (Tool is IHasState)
@@ -180,6 +207,15 @@ public sealed class ToolCardViewModel : CardViewModelBase
 
         SetBusy(false);
         ShowOutcome(outcome, IsAction ? outcome.Message : Tool.NeedsReboot ? "Restart Windows to finish" : null);
+        if (State.State is null) _known = before;
+        RaiseStateDerived();
+    }
+
+    /// <summary>Reads the state again, and lets a switch that was blocked try again.</summary>
+    public async Task RefreshAsync()
+    {
+        _blocked = null;
+        if (Tool is IHasState) await State.LoadAsync(Tool).ConfigureAwait(true);
         RaiseStateDerived();
     }
 
@@ -191,7 +227,12 @@ public sealed class ToolCardViewModel : CardViewModelBase
 
     void RaiseStateDerived()
     {
-        this.RaisePropertyChanged(nameof(SwitchOn));
+        if (State.State is { } s) _known = s.Tone == StateTone.On;
+        if (!Busy && _shown != _known)
+        {
+            _shown = _known;
+            this.RaisePropertyChanged(nameof(SwitchOn));
+        }
         this.RaisePropertyChanged(nameof(StatusText));
         this.RaisePropertyChanged(nameof(DisabledReason));
         this.RaisePropertyChanged(nameof(SwitchEnabled));
@@ -232,7 +273,7 @@ public static class CardBuilder
             if (spec is not null && pickerState(spec) is { } read)
             {
                 if (placed.Add(spec.Id))
-                    cards.Add(new PickerCardViewModel(spec, tools, read, runner, index: cards.Count));
+                    cards.Add(new PickerCardViewModel(spec, tools, read, runner, index: cards.Count, open: open));
                 continue;
             }
             cards.Add(new ToolCardViewModel(tool, open, cards.Count, runner));
@@ -248,7 +289,7 @@ public static class CardBuilder
             switch (card)
             {
                 case ToolCardViewModel t:
-                    _ = t.State.LoadAsync(t.Tool);
+                    _ = t.RefreshAsync();
                     break;
                 case PickerCardViewModel p:
                     _ = p.LoadAsync();

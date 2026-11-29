@@ -74,4 +74,14 @@ public class PickerStateTests
         Assert.Null(state.SelectedId);
         Assert.Equal("Custom", state.Label);
     }
+
+    [Fact]
+    public async Task What_the_security_only_script_writes_reads_back_as_security_only()
+    {
+        // WinUtil's security script removes NoAutoUpdate and sets AUOptions = 3 beside its driver policy.
+        var registry = new FakeRegistry()
+            .Set(RegHive.LocalMachine, AU, "AUOptions", 3)
+            .Set(RegHive.LocalMachine, Drivers, "DontSearchWindowsUpdate", 1);
+        Assert.Equal("windows.winutil-updates-security", (await PickerStates.WindowsUpdate(registry, default)).SelectedId);
+    }
 }

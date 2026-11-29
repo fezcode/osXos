@@ -27,9 +27,13 @@ public sealed class PickerCardViewModel : CardViewModelBase
     bool _loading;
 
     public PickerCardViewModel(PickerSpec spec, IReadOnlyList<ITool> options, Func<CancellationToken, Task<PickerState>> read,
-        CardRunner runner, Func<string, Task<bool>>? confirm = null, int index = 0)
+        CardRunner runner, Func<string, Task<bool>>? confirm = null, int index = 0, Func<ITool, Task>? open = null)
         : base(index)
     {
+        OpenCommand = ReactiveCommand.CreateFromTask(async () =>
+        {
+            if (open is not null && (Selected ?? Options.FirstOrDefault()) is { } option) await open(option.Tool);
+        });
         _spec = spec;
         _read = read;
         _runner = runner;
@@ -54,6 +58,9 @@ public sealed class PickerCardViewModel : CardViewModelBase
     public string Summary => _spec.Summary;
     public StreamGeometry Icon { get; }
     public IReadOnlyList<PickerOption> Options { get; }
+
+    /// <summary>The arrow: the full window for the selected option, or the first one.</summary>
+    public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> OpenCommand { get; }
     public IReadOnlyList<CardTag> Tags { get; }
     public IReadOnlyList<TagItem> TagItems => Tags.Select(t => TagItem.For(t, null, null)).ToList();
 
@@ -101,15 +108,17 @@ public sealed class PickerCardViewModel : CardViewModelBase
         if (Busy) return;
         var before = _selected;
 
+        // Publish the choice first, so reverting it after a declined confirm is a
+        // change the dropdown sees - otherwise it keeps showing the refused option.
+        _selected = option;
+        this.RaisePropertyChanged(nameof(Selected));
+
         if (_spec.ConfirmIds.Contains(option.Id) && !await _confirm(_spec.ConfirmText).ConfigureAwait(true))
         {
             _selected = before;
             this.RaisePropertyChanged(nameof(Selected));
             return;
         }
-
-        _selected = option;
-        this.RaisePropertyChanged(nameof(Selected));
         SetBusy(true);
         var outcome = await _runner.RunAsync(option.Tool).ConfigureAwait(true);
         SetBusy(false);

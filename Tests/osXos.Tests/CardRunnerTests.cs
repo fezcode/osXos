@@ -216,6 +216,69 @@ public class CardRunnerTests
         Assert.Empty(Card(TestCatalog.Windows().Single(t => t.Id == "windows.temp-folder")).TagItems);
     }
 
+    [Fact]
+    public async Task A_clicked_switch_goes_back_when_the_flip_is_cancelled()
+    {
+        var tool = new ControlledTool { Run = () => Task.FromResult(ToolResult.Failure("Cancelled", "declined")) };
+        var card = Card(tool);
+        await card.State.LoadAsync(tool);
+        var seen = new List<bool>();
+        card.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(card.SwitchOn)) seen.Add(card.SwitchOn); };
+
+        card.SwitchOn = true;            // what the ToggleSwitch's TwoWay binding does on a click
+        while (card.Busy) await Task.Delay(5);
+
+        Assert.False(card.SwitchOn);
+        Assert.Equal(new[] { true, false }, seen.Distinct());
+        Assert.Equal(1, tool.Runs);
+    }
+
+    [Fact]
+    public async Task A_clicked_switch_goes_back_to_where_it_was_when_the_read_throws()
+    {
+        var tool = new ControlledTool();
+        var card = Card(tool);
+        await card.State.LoadAsync(tool);
+        tool.Run = () => { tool.State = () => throw new InvalidOperationException(); return Task.FromResult(ToolResult.Success("Done")); };
+
+        card.SwitchOn = true;
+        while (card.Busy) await Task.Delay(5);
+
+        Assert.False(card.SwitchOn);
+        Assert.Equal("Unknown", card.StatusText);
+    }
+
+    [Fact]
+    public async Task The_same_tool_never_runs_twice_at_once_from_two_cards()
+    {
+        var gate = new TaskCompletionSource<ToolResult>();
+        var tool = new ControlledTool { Run = () => gate.Task };
+        var runner = new CardRunner(new SemaphoreSlim(1, 1));
+        var category = Card(tool, runner);
+        var search = Card(tool, runner);
+
+        var first = category.FlipAsync();
+        await search.FlipAsync();
+        gate.SetResult(ToolResult.Success("Done"));
+        await first;
+
+        Assert.Equal(1, tool.Runs);
+        Assert.Null(search.Message);
+    }
+
+    [Fact]
+    public async Task A_blocked_switch_comes_back_once_the_page_refreshes_and_the_blocker_is_gone()
+    {
+        var tool = new ControlledTool { Blocker = "No network interface has an address yet." };
+        var card = Card(tool);
+        await card.FlipAsync();
+        Assert.False(card.SwitchEnabled);
+
+        tool.Blocker = null;
+        await card.RefreshAsync();
+        Assert.True(card.SwitchEnabled);
+    }
+
     // ---------------------------------------------------------------- pickers --
 
     static (PickerCardViewModel Picker, List<ControlledTool> Options) Picker(PickerSpec spec, Func<string, Task<bool>> confirm)
@@ -233,10 +296,13 @@ public class CardRunnerTests
         string? asked = null;
         var (picker, options) = Picker(spec, text => { asked = text; return Task.FromResult(false); });
         await picker.LoadAsync();
+        var shown = new List<string?>();
+        picker.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(picker.Selected)) shown.Add(picker.Selected?.Id); };
 
         await picker.ChooseAsync(picker.Options.Single(o => o.Id == "windows.winutil-updates-disable"));
 
         Assert.Equal(spec.ConfirmText, asked);
+        Assert.Equal(new[] { "windows.winutil-updates-disable", "windows.winutil-updates-default" }, shown);
         Assert.All(options, o => Assert.Equal(0, o.Runs));
         Assert.Equal("windows.winutil-updates-default", picker.Selected?.Id);
     }
@@ -258,6 +324,18 @@ public class CardRunnerTests
             new CardRunner(new SemaphoreSlim(1, 1)));
         Assert.Equal("Cloudflare", real.Options.Single(o => o.Id == "windows.winutil-dns-cloudflare").Label);
         Assert.Equal("Automatic (DHCP)", real.Options.Single(o => o.Id == "windows.winutil-dns-dhcp").Label);
+    }
+
+    [Fact]
+    public void A_picker_cards_arrow_opens_the_selected_options_window()
+    {
+        var spec = CardAudit.Pickers.Single(p => p.Id == "windows.dns-picker");
+        ITool? opened = null;
+        var picker = new PickerCardViewModel(spec, TestCatalog.Windows(), _ => Task.FromResult(new PickerState(null, "Custom")),
+            new CardRunner(new SemaphoreSlim(1, 1)), open: t => { opened = t; return Task.CompletedTask; });
+
+        picker.OpenCommand.Execute().Subscribe();
+        Assert.Equal("windows.winutil-dns-google", opened?.Id);
     }
 
     [Fact]
