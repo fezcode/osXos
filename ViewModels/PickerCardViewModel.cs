@@ -30,10 +30,6 @@ public sealed class PickerCardViewModel : CardViewModelBase
         CardRunner runner, Func<string, Task<bool>>? confirm = null, int index = 0, Func<ITool, Task>? open = null)
         : base(index)
     {
-        OpenCommand = ReactiveCommand.CreateFromTask(async () =>
-        {
-            if (open is not null && (Selected ?? Options.FirstOrDefault()) is { } option) await open(option.Tool);
-        });
         _spec = spec;
         _read = read;
         _runner = runner;
@@ -45,6 +41,10 @@ public sealed class PickerCardViewModel : CardViewModelBase
             .ToList();
         Icon = Icons.Get(Options.FirstOrDefault()?.Tool.IconKey ?? "IconSystem");
         Tags = Options.Any(o => o.Tool.RequiresElevation) ? new[] { CardTag.Admin } : Array.Empty<CardTag>();
+        OpenCommand = ReactiveCommand.CreateFromTask(async () =>
+        {
+            if (open is not null && (Selected ?? Options.FirstOrDefault()) is { } option) await open(option.Tool);
+        });
     }
 
     static string Label(string name)
