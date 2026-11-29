@@ -49,6 +49,10 @@ public class CardAuditTests
         "linux.restart-audio", "macos.quicklook-cache", "linux.icon-cache-rebuild", "windows.winutil-restore-point",
         "windows.winutil-ultimate-performance", "windows.winutil-fix-ntppool", "windows.winutil-sshserver",
         "windows.winutil-regbackup",
+        // Pairs whose state cannot be read cheaply stay as two buttons.
+        "windows.winutil-reserved-storage", "windows.winutil-reserved-storage-undo",
+        "windows.winutil-logitech-autoinstall", "windows.winutil-logitech-autoinstall-undo",
+        "windows.winutil-enablelegacyrecovery", "windows.winutil-disablelegacyrecovery",
     }.Concat(Launchers).ToArray();
 
     [Fact]
@@ -66,7 +70,9 @@ public class CardAuditTests
         var tweaks = TestCatalog.Windows().OfType<RegistryTweakTool>().Select(t => t.Id).ToList();
         Assert.Equal(46, tweaks.Count);
 
-        var expected = tweaks.Concat(OwnSwitches).Concat(WinUtilSwitches).OrderBy(x => x);
+        string[] mergedPairs = { "windows.winutil-explorer-folder-discovery", "windows.winutil-store-search" };
+        var expected = tweaks.Concat(OwnSwitches).Concat(WinUtilSwitches).Concat(mergedPairs).OrderBy(x => x).ToList();
+        Assert.Equal(76, expected.Count);
         Assert.Equal(expected, CardAudit.Switches.OrderBy(x => x));
         Assert.All(All().Where(t => CardAudit.Switches.Contains(t.Id)), t => Assert.Equal(CardInteraction.Switch, t.Interaction));
     }

@@ -38,7 +38,7 @@ public static class ToolCatalog
         elevation ??= new ElevationService(runner);
         shell ??= new ExplorerController();
 
-        return new ITool[]
+        return PairSwitches.Merge(new ITool[]
         {
             // Maintenance
             new IconCacheTool(),
@@ -106,7 +106,7 @@ public static class ToolCatalog
         .Concat(WinUtilTweaks.All.Select(Tweak))
         .Concat(WinUtilScripts.All.Select(Script))
         .OrderBy(t => CategoryOrder(OSKind.Windows, t.Category))
-        .ToArray();
+        .ToArray(), registry);
 
         ITool Script(WinUtilScript entry) =>
             new WinUtilScriptTool(CardNames.Apply("windows." + entry.Slug, entry), registry, runner, elevation);

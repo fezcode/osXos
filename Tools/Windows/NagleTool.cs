@@ -10,7 +10,7 @@ namespace OsXos.Tools.Windows;
 /// </summary>
 public sealed class NagleTool : ITool, IHasState
 {
-    public const string InterfacesKey = @"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces";
+    public const string InterfacesKey = NetworkInterfaces.Key;
 
     readonly IRegistryAccess _registry;
     readonly Func<RegistryTweak, RegistryTweakTool> _engine;
@@ -53,33 +53,8 @@ public sealed class NagleTool : ITool, IHasState
             "The interfaces are machine-wide, so Windows asks for administrator rights once, for the one reg import osXos shows on Review. Running the tool again removes both values from every interface, which is Windows' default."),
     };
 
-    /// <summary>
-    /// Interfaces with a static or DHCP address. An adapter that has never connected
-    /// has neither, and setting values there would only clutter its key.
-    /// </summary>
-    public IReadOnlyList<(string Guid, string Address)> Interfaces()
-    {
-        var found = new List<(string, string)>();
-        foreach (var guid in _registry.SubKeyNames(RegHive.LocalMachine, InterfacesKey))
-        {
-            var key = InterfacesKey + "\\" + guid;
-            var address = Usable(_registry.GetValue(RegHive.LocalMachine, key, "DhcpIPAddress"))
-                       ?? Usable(_registry.GetValue(RegHive.LocalMachine, key, "IPAddress"));
-            if (address is not null) found.Add((guid, address));
-        }
-        return found;
-    }
-
-    static string? Usable(object? value)
-    {
-        var text = value switch
-        {
-            string s => s,
-            string[] many => many.FirstOrDefault(a => !string.IsNullOrWhiteSpace(a) && a != "0.0.0.0"),
-            _ => null,
-        };
-        return string.IsNullOrWhiteSpace(text) || text == "0.0.0.0" ? null : text;
-    }
+    /// <summary>Interfaces with a static or DHCP address; see <see cref="NetworkInterfaces"/>.</summary>
+    public IReadOnlyList<(string Guid, string Address)> Interfaces() => NetworkInterfaces.WithAddress(_registry);
 
     RegistryTweak Tweak(IReadOnlyList<(string Guid, string Address)> interfaces) => new(
         Slug: "nagle-off",

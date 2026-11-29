@@ -104,6 +104,8 @@ public static class CardNames
         ("windows.winutil-wsl", new("Toggle Windows Subsystem for Linux (WSL)", "Enable Windows Subsystem for Linux (WSL)")),
         ("windows.winutil-nfs", new("Toggle Network File System (NFS)", "Enable Network File System (NFS)")),
         ("windows.winutil-sandbox", new("Toggle Windows Sandbox", "Enable Windows Sandbox")),
+        ("windows.winutil-explorer-folder-discovery", new("Toggle Automatic Folder Discovery", "Disable File Explorer Automatic Folder Discovery")),
+        ("windows.winutil-store-search", new("Toggle Store Results in Search", "Disable Microsoft Store Recommended Search Results")),
     };
 
     public static readonly IReadOnlyDictionary<string, CardName> Switches = Table.ToDictionary(e => e.Id, e => e.Name);

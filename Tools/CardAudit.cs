@@ -59,6 +59,9 @@ public static class CardAudit
                 // WinUtil features (turn on only)
                 "windows.winutil-dotnet", "windows.winutil-hyperv", "windows.winutil-legacymedia",
                 "windows.winutil-wsl", "windows.winutil-nfs", "windows.winutil-sandbox",
+
+                // WinUtil do/undo pairs merged into one switch (PairSwitches)
+                "windows.winutil-explorer-folder-discovery", "windows.winutil-store-search",
             }));
 
     /// <summary>Each action and the verb on its button.</summary>
@@ -77,6 +80,12 @@ public static class CardAudit
         ["windows.winutil-fix-ntppool"] = "Turn on",
         ["windows.winutil-sshserver"] = "Turn on",
         ["windows.winutil-regbackup"] = "Turn on",
+        ["windows.winutil-reserved-storage"] = "Apply",
+        ["windows.winutil-reserved-storage-undo"] = "Undo",
+        ["windows.winutil-logitech-autoinstall"] = "Apply",
+        ["windows.winutil-logitech-autoinstall-undo"] = "Undo",
+        ["windows.winutil-enablelegacyrecovery"] = "Turn on",
+        ["windows.winutil-disablelegacyrecovery"] = "Turn off",
         ["windows.winutil-panel-computer"] = "Open",
         ["windows.winutil-panel-control"] = "Open",
         ["windows.winutil-panel-mouse"] = "Open",

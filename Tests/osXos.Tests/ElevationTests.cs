@@ -49,6 +49,7 @@ public class ElevationTests
     {
         RegistryTweakTool t => t.Tweak.Source is not null,
         WinUtilScriptTool t => t.Entry.Source is not null,
+        PairSwitchTool p => FromWinUtil(p.Apply),
         _ => false,
     };
 
