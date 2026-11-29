@@ -84,7 +84,7 @@ public sealed class HiddenFilesTool : ITool, IHasState
     public string Id => "windows.hidden-files";
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
-    public string Name => "Show Hidden Files & Extensions";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Toggle File Explorer between hiding and showing hidden items and known file extensions.";
     public string IconKey => "IconEye";
     public string? Warning => null;

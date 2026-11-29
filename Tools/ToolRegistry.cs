@@ -46,6 +46,7 @@ public sealed class ToolRegistry
         return Tools.Where(t =>
             t.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
             t.Summary.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+            CardNames.Aliases(t.Id).Any(a => a.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
             (CategoryCatalog.Find(OS, t.Category)?.Name ?? "").Contains(q, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }

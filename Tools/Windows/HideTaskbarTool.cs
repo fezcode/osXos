@@ -44,7 +44,7 @@ public sealed class HideTaskbarTool : ITool, IHasState
     public string Id => "windows.hide-taskbar";
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
-    public string Name => "Hide the Taskbar";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Hide the Windows taskbar permanently — for a desktop run from Hisashi's menubar and dock — or bring it back.";
     public string IconKey => "IconMinimize";
 

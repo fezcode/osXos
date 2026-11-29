@@ -96,7 +96,7 @@ public sealed class ExplorerToggleTool : ITool, IHasState
 
     public static readonly ExplorerToggle ClockSeconds = new(
         Slug: "clock-seconds",
-        Name: "Show Seconds on the Taskbar Clock",
+        Name: "Toggle Seconds on the Taskbar Clock",
         Summary: "Toggle whether the clock in the taskbar shows seconds as well as hours and minutes.",
         IconKey: "IconInfo",
         KeyPath: Advanced,
@@ -120,7 +120,7 @@ public sealed class ExplorerToggleTool : ITool, IHasState
 
     public static readonly ExplorerToggle FullPathTitle = new(
         Slug: "full-path-title",
-        Name: "Show Full Path in Explorer Titles",
+        Name: "Toggle Full Path in Explorer Titles",
         Summary: "Toggle whether File Explorer names its windows by full path — C:\\Users\\you\\Documents — or just the folder name.",
         IconKey: "IconFolder",
         KeyPath: CabinetState,

@@ -92,7 +92,7 @@ public sealed class DarkModeTool : ITool, IHasState
     public string Id => "windows.dark-mode";
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.System;
-    public string Name => "Switch Dark / Light Mode";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Flip Windows between dark and light mode — apps, the taskbar and Start together.";
     public string IconKey => "IconMoon";
     public string? Warning => null;

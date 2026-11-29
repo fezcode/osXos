@@ -426,7 +426,7 @@ public sealed class GameBoostTool : ITool, IHasState
     public string Id => "windows.game-boost";
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Gaming;
-    public string Name => "Game Boost";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Spot games from your Steam, Epic, GOG, Ubisoft, EA and Xbox libraries as they start, raise their priority and lower background apps until they exit.";
     public string IconKey => "IconPlay";
     public bool IsDestructive => false;

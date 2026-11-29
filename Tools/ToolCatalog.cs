@@ -108,10 +108,11 @@ public static class ToolCatalog
         .OrderBy(t => CategoryOrder(OSKind.Windows, t.Category))
         .ToArray();
 
-        ITool Script(WinUtilScript entry) => new WinUtilScriptTool(entry, registry, runner, elevation);
+        ITool Script(WinUtilScript entry) =>
+            new WinUtilScriptTool(CardNames.Apply("windows." + entry.Slug, entry), registry, runner, elevation);
 
         ITool Tweak(RegistryTweak tweak) =>
-            new RegistryTweakTool(tweak, registry, userRegistry, shell, runner, elevation);
+            new RegistryTweakTool(CardNames.Apply("windows." + tweak.Slug, tweak), registry, userRegistry, shell, runner, elevation);
     }
 
     public static IReadOnlyList<ITool> MacOS(IProcessRunner runner) =>

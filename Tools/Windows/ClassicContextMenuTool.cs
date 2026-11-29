@@ -33,7 +33,7 @@ public sealed class ClassicContextMenuTool : ITool, IHasState
     public string Id => "windows.classic-context-menu";
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Shell;
-    public string Name => "Classic Right-Click Menu";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Toggle Windows 11 between its compact right-click menu and the full classic one.";
     public string IconKey => "IconViewList";
     public string? Warning => "Explorer restarts so the change takes effect, closing any open File Explorer windows. Other applications are not affected.";

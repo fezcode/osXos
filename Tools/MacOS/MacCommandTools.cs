@@ -193,7 +193,7 @@ public sealed class FinderBarsTool : ITool, IHasState
     public string Id => "macos.finder-bars";
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
-    public string Name => "Show Finder Path & Status Bars";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Toggle Finder's path bar and status bar on or off together.";
     public string IconKey => "IconFolder";
     public string? Warning => "Finder restarts, so any open Finder windows close.";
@@ -280,7 +280,7 @@ public sealed class ScreenshotFolderTool : ITool, IHasState
     public string Id => "macos.screenshot-folder";
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
-    public string Name => "Save Screenshots to Pictures";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Toggle where screenshots land: a Screenshots folder in Pictures, or back on the Desktop.";
     public string IconKey => "IconImage";
     public string? Warning => null;

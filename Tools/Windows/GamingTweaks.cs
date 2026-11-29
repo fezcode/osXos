@@ -95,6 +95,7 @@ public static class GamingTweaks
                 Admin + " MMCSS reads the task table when it starts, so the change takes effect after a restart. Running the tool again writes every value back to Windows' shipped default."),
         })
     {
+        IsPreference = true,
         NeedsRestart = true,
         AppliedLabel = "Prioritised",
         NotAppliedLabel = "Default",
@@ -213,6 +214,7 @@ public static class GamingTweaks
                 Admin + " The kernel reads it at boot. Running the tool again removes the value."),
         })
     {
+        IsPreference = true,
         NeedsRestart = true,
         AppliedLabel = "Global",
         NotAppliedLabel = "Per window",

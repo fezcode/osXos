@@ -22,7 +22,7 @@ public sealed class DarkModeTool : ITool, IHasState
     public string Id => "macos.dark-mode";
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.System;
-    public string Name => "Switch Dark / Light Mode";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Flip macOS between dark and light appearance, the same as the switch in System Settings.";
     public string IconKey => "IconMoon";
 

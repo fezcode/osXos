@@ -29,7 +29,7 @@ public sealed class NagleTool : ITool, IHasState
     public string Id => "windows.nagle-off";
     public OSKind Platform => OSKind.Windows;
     public ToolCategory Category => ToolCategory.Gaming;
-    public string Name => "Turn Off Nagle's Algorithm";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Send small TCP packets immediately instead of batching them, on every connected network interface.";
     public string IconKey => "IconNetwork";
     public bool IsDestructive => false;

@@ -21,7 +21,7 @@ public sealed class FinderHiddenFilesTool : ITool, IHasState
     public string Id => "macos.finder-hidden-files";
     public OSKind Platform => OSKind.MacOS;
     public ToolCategory Category => ToolCategory.Shell;
-    public string Name => "Show Hidden Files in Finder";
+    public string Name => CardNames.Switches[Id].Name;
     public string Summary => "Toggle Finder between hiding and showing dotfiles and hidden system items.";
     public string IconKey => "IconEye";
     public string? Warning => "Finder restarts, so any open Finder windows close.";
