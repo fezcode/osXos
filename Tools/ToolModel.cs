@@ -171,6 +171,18 @@ public interface ITool
     /// </summary>
     IReadOnlyCollection<string> Covers => Array.Empty<string>();
 
+    /// <summary>How this tool is used from its card. From the audited table, <see cref="CardAudit"/>.</summary>
+    CardInteraction Interaction => CardAudit.For(Id);
+
+    /// <summary>
+    /// For a switch or action: one line saying what the next flip or press does,
+    /// shown on the card. Null for window tools.
+    /// </summary>
+    string? Effect(ToolState? state) => null;
+
+    /// <summary>For an action: the verb on its button ("Flush", "Restart", "Open").</summary>
+    string? ActionVerb => CardAudit.Verbs.TryGetValue(Id, out var verb) ? verb : null;
+
     /// <summary>The Explain stage, in order.</summary>
     IReadOnlyList<ToolStep> Steps { get; }
 
