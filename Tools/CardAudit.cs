@@ -49,7 +49,7 @@ public static class CardAudit
                 "windows.dark-mode", "macos.dark-mode", "linux.dark-mode", "windows.hidden-files",
                 "macos.finder-hidden-files", "macos.finder-bars", "macos.screenshot-folder",
                 "windows.classic-context-menu", "windows.clock-seconds", "windows.full-path-title",
-                "windows.hide-taskbar", "windows.game-boost", "windows.nagle-off",
+                "windows.hide-taskbar", "windows.game-boost", "windows.nagle-off", "windows.process-audit",
 
                 // WinUtil toggles
                 "windows.winutil-telemetry", "windows.winutil-location-tracking", "windows.winutil-hibernation",

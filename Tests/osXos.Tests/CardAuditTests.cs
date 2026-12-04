@@ -22,7 +22,7 @@ public class CardAuditTests
         "windows.dark-mode", "macos.dark-mode", "linux.dark-mode", "windows.hidden-files",
         "macos.finder-hidden-files", "macos.finder-bars", "macos.screenshot-folder",
         "windows.classic-context-menu", "windows.clock-seconds", "windows.full-path-title",
-        "windows.hide-taskbar", "windows.game-boost", "windows.nagle-off",
+        "windows.hide-taskbar", "windows.game-boost", "windows.nagle-off", "windows.process-audit",
     };
 
     public static readonly string[] WinUtilSwitches =
@@ -72,7 +72,7 @@ public class CardAuditTests
 
         string[] mergedPairs = { "windows.winutil-explorer-folder-discovery", "windows.winutil-store-search" };
         var expected = tweaks.Concat(OwnSwitches).Concat(WinUtilSwitches).Concat(mergedPairs).OrderBy(x => x).ToList();
-        Assert.Equal(76, expected.Count);
+        Assert.Equal(77, expected.Count);
         Assert.Equal(expected, CardAudit.Switches.OrderBy(x => x));
         Assert.All(All().Where(t => CardAudit.Switches.Contains(t.Id)), t => Assert.Equal(CardInteraction.Switch, t.Interaction));
     }

@@ -37,6 +37,7 @@ public static class CardNames
         ("windows.hide-taskbar", new("Toggle Taskbar Hiding", "Hide the Taskbar")),
         ("windows.game-boost", new("Toggle Game Boost", "Game Boost")),
         ("windows.nagle-off", new("Toggle Nagle's Algorithm", "Turn Off Nagle's Algorithm")),
+        ("windows.process-audit", new("Toggle Process Creation Logging", "Log Every Process Start", OnWhenApplied: true)),
         ("windows.bing-search", new("Toggle Bing in Start Search", "Turn Off Bing in Start Search")),
         ("windows.tips-and-ads", new("Toggle Tips, Suggestions & Ads", "Turn Off Tips, Suggestions & Ads")),
         ("windows.advertising-id", new("Toggle Advertising ID & Tailored Experiences", "Turn Off Advertising ID & Tailored Experiences")),

@@ -61,6 +61,7 @@ public static class ToolCatalog
 
             // System
             new Tools.Windows.DarkModeTool(appearance),
+            new ProcessAuditTool(registry, elevation),
             new StartupAppsTool(registry),
             new SleepStatesTool(runner),
             new InstalledDriversTool(runner),

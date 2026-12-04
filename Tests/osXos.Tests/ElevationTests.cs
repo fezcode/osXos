@@ -19,6 +19,8 @@ public class ElevationTests
     static readonly string[] MayElevate =
     {
         "windows.update-cache", "linux.package-cache", "windows.ai-sandbox-accounts",
+        // Machine-wide audit policy and its documented policy value.
+        "windows.process-audit",
         // Gaming: machine-wide scheduler, network and display values.
         "windows.games-scheduler", "windows.network-throttling-off", "windows.gpu-scheduling", "windows.mpo-off",
         "windows.timer-resolution", "windows.power-throttling-off", "windows.nagle-off",
