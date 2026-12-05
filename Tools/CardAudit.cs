@@ -42,7 +42,7 @@ public static class CardAudit
     static string W(string slug) => "windows." + slug;
 
     public static readonly IReadOnlySet<string> Switches = new HashSet<string>(
-        OsXosTweaks.All.Concat(GamingTweaks.All).Concat(WinUtilTweaks.All).Select(t => W(t.Slug))
+        OsXosTweaks.All.Concat(GamingTweaks.All).Concat(TelemetryTweaks.All).Concat(WinUtilTweaks.All).Select(t => W(t.Slug))
             .Concat(new[]
             {
                 // osXos's own
@@ -50,6 +50,7 @@ public static class CardAudit
                 "macos.finder-hidden-files", "macos.finder-bars", "macos.screenshot-folder",
                 "windows.classic-context-menu", "windows.clock-seconds", "windows.full-path-title",
                 "windows.hide-taskbar", "windows.game-boost", "windows.nagle-off", "windows.process-audit",
+                "windows.editor-telemetry", "windows.codex-analytics",
 
                 // WinUtil toggles
                 "windows.winutil-telemetry", "windows.winutil-location-tracking", "windows.winutil-hibernation",

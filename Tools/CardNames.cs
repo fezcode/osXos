@@ -41,6 +41,10 @@ public static class CardNames
         ("windows.bing-search", new("Toggle Bing in Start Search", "Turn Off Bing in Start Search")),
         ("windows.tips-and-ads", new("Toggle Tips, Suggestions & Ads", "Turn Off Tips, Suggestions & Ads")),
         ("windows.advertising-id", new("Toggle Advertising ID & Tailored Experiences", "Turn Off Advertising ID & Tailored Experiences")),
+        ("windows.dev-telemetry", new("Toggle Developer Tool Telemetry", "Turn Off Developer Tool Telemetry")),
+        ("windows.editor-telemetry", new("Toggle VS Code & Editor Telemetry", "Turn Off VS Code Telemetry")),
+        ("windows.app-telemetry-policies", new("Toggle App Telemetry (Visual Studio & Browsers)", "Turn Off App Telemetry Policies")),
+        ("windows.codex-analytics", new("Toggle Codex Analytics", "Turn Off Codex Analytics")),
         ("windows.copilot-off", new("Toggle Copilot", "Turn Off Copilot")),
         ("windows.recall-off", new("Toggle Recall & Click to Do", "Turn Off Recall & Click to Do")),
 

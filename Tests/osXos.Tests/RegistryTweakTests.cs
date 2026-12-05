@@ -244,7 +244,7 @@ public class RegistryTweakTests
 
     // ------------------------------------------------------------ the tweaks --
 
-    static IEnumerable<RegistryTweak> Every => OsXosTweaks.All.Concat(GamingTweaks.All).Concat(WinUtilTweaks.All);
+    static IEnumerable<RegistryTweak> Every => OsXosTweaks.All.Concat(GamingTweaks.All).Concat(TelemetryTweaks.All).Concat(WinUtilTweaks.All);
 
     [Fact]
     public void Every_tweak_is_well_formed()

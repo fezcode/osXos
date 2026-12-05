@@ -176,5 +176,65 @@ public static class OsXosTweaks
         NotAppliedLabel = "Tracking on",
     };
 
-    public static IReadOnlyList<RegistryTweak> All => new[] { BingSearch, TipsAndAds, AdvertisingId, Copilot, Recall };
+    public const string EnvironmentKey = "Environment";
+
+    static TweakValue Env(string name, string value, string label) =>
+        new(RegHive.CurrentUser, EnvironmentKey, name, RegValueKind.String, value, null, label);
+
+    /// <summary>
+    /// The documented opt-out variable of each developer tool that phones home by
+    /// default, set once for the user. Each is read by its tool at startup, so
+    /// programs started afterwards see it; already-running ones keep their old
+    /// environment until restarted.
+    /// </summary>
+    public static readonly RegistryTweak DeveloperTelemetry = new(
+        Slug: "dev-telemetry",
+        Category: ToolCategory.Privacy,
+        Name: "Turn Off Developer Tool Telemetry",
+        Summary: "Opt out of usage telemetry in the GitHub CLI, .NET SDK, PowerShell, Next.js, Angular, Azure CLI, Hugging Face and other developer tools.",
+        IconKey: "IconPrivacy",
+        Values: new[]
+        {
+            Env("DO_NOT_TRACK", "1", "Any tool that honours the Console Do Not Track convention"),
+            Env("GH_TELEMETRY", "false", "GitHub CLI (gh)"),
+            Env("DOTNET_CLI_TELEMETRY_OPTOUT", "1", ".NET SDK (dotnet)"),
+            Env("POWERSHELL_TELEMETRY_OPTOUT", "1", "PowerShell 7"),
+            Env("NEXT_TELEMETRY_DISABLED", "1", "Next.js"),
+            Env("NUXT_TELEMETRY_DISABLED", "1", "Nuxt"),
+            Env("ASTRO_TELEMETRY_DISABLED", "1", "Astro"),
+            Env("GATSBY_TELEMETRY_DISABLED", "1", "Gatsby"),
+            Env("NG_CLI_ANALYTICS", "false", "Angular CLI"),
+            Env("TURBO_TELEMETRY_DISABLED", "1", "Turborepo"),
+            Env("STORYBOOK_DISABLE_TELEMETRY", "1", "Storybook"),
+            Env("EXPO_NO_TELEMETRY", "1", "Expo"),
+            Env("YARN_ENABLE_TELEMETRY", "0", "Yarn 2 and later"),
+            Env("AZURE_CORE_COLLECT_TELEMETRY", "0", "Azure CLI (az)"),
+            Env("SAM_CLI_TELEMETRY", "0", "AWS SAM CLI"),
+            Env("HF_HUB_DISABLE_TELEMETRY", "1", "Hugging Face Hub"),
+            Env("GRADIO_ANALYTICS_ENABLED", "False", "Gradio"),
+            Env("CHECKPOINT_DISABLE", "1", "Terraform, Packer and Prisma update checks"),
+            Env("VCPKG_DISABLE_METRICS", "1", "vcpkg"),
+            Env("DISABLE_TELEMETRY", "1", "Claude Code"),
+        },
+        RestartsExplorer: false,
+        AppliedText: "developer tools started from now on send no usage telemetry.",
+        RevertedText: "developer tools follow their own telemetry defaults again.",
+        Steps: new ToolStep[]
+        {
+            new("What it covers",
+                "Command-line tools that send usage data by default: the GitHub CLI, the .NET SDK, PowerShell 7, the Next.js, Nuxt, Astro, Gatsby, Angular, Turborepo, Storybook, Expo and Yarn tool chains, the Azure and AWS SAM CLIs, Hugging Face, Gradio, HashiCorp's update checks, vcpkg and Claude Code — plus DO_NOT_TRACK, which a growing list of other tools honour."),
+            new("Set each tool's own opt-out",
+                @"One user environment variable per tool, under HKEY_CURRENT_USER\Environment — the switch each tool documents. Nothing is blocked or patched; a tool that is not installed simply never reads its variable."),
+            new("Programs started afterwards",
+                "Windows announces the change, so terminals, editors and apps started from now on see it. Programs already running keep their old environment until restarted. Background uploaders, like the GitHub CLI's, which open a console window for a moment on every command, stop with it."),
+            new("Run it again to undo",
+                "Every variable is removed, and each tool goes back to its own default. No administrator rights; only your account is affected."),
+        })
+    {
+        AppliedLabel = "Telemetry off",
+        NotAppliedLabel = "Telemetry on",
+        Broadcast = "Environment",
+    };
+
+    public static IReadOnlyList<RegistryTweak> All => new[] { BingSearch, TipsAndAds, AdvertisingId, DeveloperTelemetry, Copilot, Recall };
 }

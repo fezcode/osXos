@@ -1,4 +1,4 @@
-using OsXos.Tools;
+﻿using OsXos.Tools;
 using OsXos.Tools.Windows;
 using Xunit;
 
@@ -23,6 +23,7 @@ public class CardAuditTests
         "macos.finder-hidden-files", "macos.finder-bars", "macos.screenshot-folder",
         "windows.classic-context-menu", "windows.clock-seconds", "windows.full-path-title",
         "windows.hide-taskbar", "windows.game-boost", "windows.nagle-off", "windows.process-audit",
+        "windows.editor-telemetry", "windows.codex-analytics",
     };
 
     public static readonly string[] WinUtilSwitches =
@@ -68,11 +69,11 @@ public class CardAuditTests
     public void The_switch_list_is_pinned()
     {
         var tweaks = TestCatalog.Windows().OfType<RegistryTweakTool>().Select(t => t.Id).ToList();
-        Assert.Equal(46, tweaks.Count);
+        Assert.Equal(48, tweaks.Count);
 
         string[] mergedPairs = { "windows.winutil-explorer-folder-discovery", "windows.winutil-store-search" };
         var expected = tweaks.Concat(OwnSwitches).Concat(WinUtilSwitches).Concat(mergedPairs).OrderBy(x => x).ToList();
-        Assert.Equal(77, expected.Count);
+        Assert.Equal(81, expected.Count);
         Assert.Equal(expected, CardAudit.Switches.OrderBy(x => x));
         Assert.All(All().Where(t => CardAudit.Switches.Contains(t.Id)), t => Assert.Equal(CardInteraction.Switch, t.Interaction));
     }

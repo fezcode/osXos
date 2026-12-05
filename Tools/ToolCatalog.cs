@@ -86,6 +86,9 @@ public static class ToolCatalog
             Tweak(OsXosTweaks.BingSearch),
             Tweak(OsXosTweaks.TipsAndAds),
             Tweak(OsXosTweaks.AdvertisingId),
+            Tweak(OsXosTweaks.DeveloperTelemetry),
+            new EditorTelemetryTool(),
+            Tweak(TelemetryTweaks.AppPolicies),
 
             // Developer
             new DeveloperStatusTool(registry),
@@ -98,6 +101,7 @@ public static class ToolCatalog
             new AiCleanupTool(OSKind.Windows, AiJob.History),
             new AiCleanupTool(OSKind.Windows, AiJob.Everything),
             new AiSandboxAccountsTool(runner, elevation),
+            new CodexAnalyticsTool(),
             Tweak(OsXosTweaks.Copilot),
             Tweak(OsXosTweaks.Recall),
         }

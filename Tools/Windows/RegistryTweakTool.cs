@@ -73,6 +73,13 @@ public sealed record RegistryTweak(
     /// </summary>
     public Func<IProcessRunner, CancellationToken, Task<string?>>? Unavailable { get; init; }
 
+    /// <summary>
+    /// The WM_SETTINGCHANGE area announced after a write: "Policy" for policy values,
+    /// "Environment" for variables under HKEY_CURRENT_USER\Environment, so newly
+    /// started programs see them without signing out.
+    /// </summary>
+    public string Broadcast { get; init; } = "Policy";
+
     /// <summary>Anything outside the current user's hive needs administrator rights to write.</summary>
     public bool MachineWide => Values.Any(v => v.Hive != RegHive.CurrentUser);
 }
@@ -315,7 +322,7 @@ public sealed class RegistryTweakTool : ITool, IHasState
                 new[] { $"reg import exited with code {outcome.ExitCode}." }
                     .Concat(missed.Select(m => $"{m.Value.Display} is still {Current(m.Value) ?? "not set"}")).ToArray());
 
-        _broadcast.BroadcastSettingChange("Policy");
+        _broadcast.BroadcastSettingChange(_tweak.Broadcast);
 
         var lines = new List<string>
         {

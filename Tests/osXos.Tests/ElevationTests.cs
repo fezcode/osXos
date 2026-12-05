@@ -21,6 +21,8 @@ public class ElevationTests
         "windows.update-cache", "linux.package-cache", "windows.ai-sandbox-accounts",
         // Machine-wide audit policy and its documented policy value.
         "windows.process-audit",
+        // Machine-wide telemetry policies for Visual Studio and the browsers.
+        "windows.app-telemetry-policies",
         // Gaming: machine-wide scheduler, network and display values.
         "windows.games-scheduler", "windows.network-throttling-off", "windows.gpu-scheduling", "windows.mpo-off",
         "windows.timer-resolution", "windows.power-throttling-off", "windows.nagle-off",
