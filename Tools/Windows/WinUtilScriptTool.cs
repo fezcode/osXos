@@ -124,9 +124,8 @@ public sealed class WinUtilScriptTool : ITool, IHasState
                 return CardTags.Line(true, _entry.Summary);
             case ScriptKind.Toggle:
                 var applied = state is { } s && (_entry.IsPreference ? s.Tone == StateTone.On : s.Tone == StateTone.Off);
-                var undo = "Puts back the values and start types it changed" + (_entry.UndoScript is null ? "." : ", and runs WinUtil's undo script.");
                 var switchOn = _entry.IsPreference ? applied : !applied;
-                return CardTags.Line(!switchOn, applied ? undo : Changes());
+                return CardTags.Flip(switchOn, applied, _entry.Summary);
             default:
                 return _entry.Summary;
         }

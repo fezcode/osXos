@@ -2,6 +2,8 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Avalonia.Markup.Xaml;
 using OsXos.Services;
 using OsXos.ViewModels;
@@ -34,6 +36,32 @@ public partial class ToolWindow : Window
     }
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
+
+    void OnTickAll(object? sender, RoutedEventArgs e) => (DataContext as ToolWindowViewModel)?.SetVisible(true);
+    void OnTickNone(object? sender, RoutedEventArgs e) => (DataContext as ToolWindowViewModel)?.SetVisible(false);
+
+    // The whole row is the target, not just the 18px box. A tap that landed on the
+    // box has already flipped it, so that one is left alone.
+    void OnRowTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not Control { DataContext: PreviewRow { CanPick: true } row }) return;
+        if (e.Source is Visual source && source.FindAncestorOfType<CheckBox>(includeSelf: true) is not null) return;
+        row.IsChecked = !row.IsChecked;
+    }
+
+    async void OnCopyReport(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ToolWindowViewModel vm || Clipboard is null || sender is not Button button) return;
+        try
+        {
+            await Clipboard.SetTextAsync(vm.ReportText());
+            button.Content = "Copied";
+        }
+        catch
+        {
+            button.Content = "Could not copy";
+        }
+    }
 
     void OnTheatreTitlePressed(object? sender, PointerPressedEventArgs e)
     {

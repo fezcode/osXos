@@ -140,13 +140,10 @@ public sealed class RegistryTweakTool : ITool, IHasState
         var applied = Applied;
         var switchOn = _tweak.IsPreference ? applied : !applied;
         // WinUtil's tweaks carry generic texts ("WinUtil's values are set"), so their
-        // line names the values instead; osXos's own say what changes in words.
-        if (_tweak.Source is not null)
-        {
-            var shown = _tweak.Values.Take(3).Select(v => $"{v.Name} = {(applied ? v.Original ?? "removed" : v.Value)}");
-            var more = _tweak.Values.Count > 3 ? $" and {_tweak.Values.Count - 3} more" : "";
-            return CardTags.Line(!switchOn, (applied ? "Puts back " : "Sets ") + string.Join(", ", shown) + more + ".");
-        }
+        // line is their summary, said as what the flip does or as what is in effect.
+        // The registry values themselves are on Review, one click away, not here:
+        // "Sets EnableActivityFeed = 1" tells nobody which way the switch goes.
+        if (_tweak.Source is not null) return CardTags.Flip(switchOn, applied, _tweak.Summary);
         return CardTags.Line(!switchOn, applied ? _tweak.RevertedText : _tweak.AppliedText);
     }
 

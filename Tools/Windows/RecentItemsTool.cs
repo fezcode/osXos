@@ -28,6 +28,7 @@ public sealed class RecentItemsTool : ITool
     public string IconKey => "IconPrivacy";
     public string? Warning => "Pinned items in jump lists are stored alongside the recent ones and go too. Applications keep their own history — this clears what Windows remembers, not what each program does.";
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
     {

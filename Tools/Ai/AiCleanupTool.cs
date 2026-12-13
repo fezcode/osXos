@@ -96,6 +96,7 @@ public sealed class AiCleanupTool : ITool
     };
 
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     /// <summary>
     /// Each wider job includes the narrower ones whole: Caches takes everything Temp

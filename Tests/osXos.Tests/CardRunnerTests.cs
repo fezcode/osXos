@@ -30,7 +30,7 @@ sealed class ControlledTool : ITool, IHasState
     public CardInteraction Interaction { get; set; } = CardInteraction.Switch;
     public IReadOnlyList<ToolStep> Steps { get; } = new[] { new ToolStep("Step", "Detail") };
 
-    public string? Effect(ToolState? state) => "Turns on: the test thing.";
+    public string? Effect(ToolState? state) => "Switch on: the test thing.";
 
     public Task<ToolState> ReadStateAsync(CancellationToken ct) => Task.FromResult(State());
 

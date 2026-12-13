@@ -145,10 +145,46 @@ public sealed class ToolCardViewModel : CardViewModelBase
     }
 
     /// <summary>The state in words beside the switch; "Working…" while a flip runs, "Unknown" if it could not be read back.</summary>
+    /// <remarks>
+    /// Always the switch's own words - On, Off - whatever the tool calls its state.
+    /// "Enabled" on one card and "Allowed" on the next read as two different things;
+    /// the tool's own label stays in the tooltip.
+    /// </remarks>
     public string StatusText => Busy ? "Working…"
-        : State.State is { } s ? s.Label
+        : State.State is { } s ? s.Tone switch
+        {
+            StateTone.On => "On",
+            StateTone.Off => "Off",
+            StateTone.Partial => "Partly on",
+            _ => s.Label,
+        }
         : _stateFailed ? "Unknown"
         : "";
+
+    /// <summary>The tool's own word for its state and the longer story, for the tooltip.</summary>
+    public string? StatusTip => State.State is { } s
+        ? string.Join(" — ", new[] { s.Label, s.Detail }.Where(t => !string.IsNullOrEmpty(t)))
+        : null;
+
+    /// <summary>
+    /// How the line under a switch's name opens: where the switch is now. The rest of
+    /// the line, <see cref="Effect"/>, is what moving it does - so the card reads
+    /// "On now. Switch off: ..." and nobody has to work out which way a tweak points.
+    /// </summary>
+    public string StateLead => !IsSwitch || State.State is not { } s ? "" : s.Tone switch
+    {
+        StateTone.On => "On now. ",
+        StateTone.Off => "Off now. ",
+        StateTone.Partial => "Partly on. ",
+        _ => "",
+    };
+
+    /// <summary>
+    /// A switch's summary describes its change one way round ("Stops Windows from
+    /// ..."), which is wrong half the time. The state line replaces it; the summary
+    /// is still on the tool's own window.
+    /// </summary>
+    public bool ShowSummary => !(IsSwitch && HasEffect);
 
     /// <summary>Why the switch cannot be flipped here, or null when it can.</summary>
     public string? DisabledReason
@@ -234,6 +270,9 @@ public sealed class ToolCardViewModel : CardViewModelBase
             this.RaisePropertyChanged(nameof(SwitchOn));
         }
         this.RaisePropertyChanged(nameof(StatusText));
+        this.RaisePropertyChanged(nameof(StatusTip));
+        this.RaisePropertyChanged(nameof(StateLead));
+        this.RaisePropertyChanged(nameof(ShowSummary));
         this.RaisePropertyChanged(nameof(DisabledReason));
         this.RaisePropertyChanged(nameof(SwitchEnabled));
         this.RaisePropertyChanged(nameof(Effect));

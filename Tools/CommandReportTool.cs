@@ -8,6 +8,16 @@ public abstract class CommandReportTool : ITool
 
     protected CommandReportTool(IProcessRunner runner) => _runner = runner;
 
+    /// <summary>
+    /// Shapes the utility's output into headed rows with a one-line finding, or
+    /// returns null to show it as it came.
+    /// </summary>
+    protected virtual Report? Read(string output) => null;
+
+    /// <summary>A row as one line of text, for the copied report and the batch result.</summary>
+    public static string Line(PreviewItem item) =>
+        string.Join(" — ", new[] { item.Label, item.Detail, item.Value }.Where(s => !string.IsNullOrEmpty(s)));
+
     public abstract string Id { get; }
     public abstract OSKind Platform { get; }
     protected virtual string MissingCommandHint => "Install the system utility or check that it is on PATH.";
@@ -53,18 +63,21 @@ public abstract class CommandReportTool : ITool
         if (string.IsNullOrWhiteSpace(outcome.StdOut))
             return ToolPreview.Blocked("The diagnostic returned no report. Try inspecting again.");
 
-        // Keep the utility's localized wording, headings and indentation. One line per row
-        // fits ToolWindow's fixed-height virtualized list, even for large driver inventories.
-        var items = outcome.StdOut.Replace("\r\n", "\n").Split('\n')
+        // A report that knows its utility's shape leads with what was found. Any
+        // other, and any output that shape does not fit, is shown as it came: the
+        // utility's own wording and indentation, one line per row.
+        var report = Read(outcome.StdOut);
+        var items = report?.Items.ToList() ?? outcome.StdOut.Replace("\r\n", "\n").Split('\n')
             .Where(line => !string.IsNullOrWhiteSpace(line))
-            .Select(line => new PreviewItem(line.TrimEnd()))
+            .Select(line => PreviewItem.Raw(line.TrimEnd()))
             .ToList();
         if (!string.IsNullOrWhiteSpace(outcome.StdErr))
             items.AddRange(outcome.StdErr.Replace("\r\n", "\n").Split('\n')
                 .Where(line => !string.IsNullOrWhiteSpace(line))
                 .Select(line => new PreviewItem(line.TrimEnd(), "Diagnostic message")));
 
-        return new ToolPreview(items, "Read-only snapshot. Nothing was changed. Inspect again to refresh.");
+        return new ToolPreview(items,
+            report?.Summary ?? "Read-only snapshot. Nothing was changed. Open it again to refresh.");
     }
 
     public Task<ToolResult> RunAsync(
@@ -75,6 +88,9 @@ public abstract class CommandReportTool : ITool
             return Task.FromResult(ToolResult.Failure("Report unavailable", preview.Blocker!));
 
         return Task.FromResult(ToolResult.Success(Name,
-            preview.Items.Select(i => i.Detail is null ? i.Label : $"{i.Label} — {i.Detail}").ToArray()));
+            preview.Items.Select(Line).ToArray()));
     }
 }
+
+/// <summary>A parsed report: its rows, and the sentence that says what they add up to.</summary>
+public sealed record Report(IReadOnlyList<PreviewItem> Items, string Summary);

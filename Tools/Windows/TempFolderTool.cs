@@ -21,6 +21,7 @@ public sealed class TempFolderTool : ITool
     public string IconKey => "IconTrash";
     public string? Warning => "Deleted files do not go to the Recycle Bin. Close any installer that is mid-run first — its working files are in here.";
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
     {

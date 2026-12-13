@@ -46,9 +46,8 @@ public sealed class PairSwitchTool : ITool, IHasState
             null => new ToolState("Unknown", StateTone.Unavailable, "Its current state could not be read on this PC."),
         };
 
-    public string? Effect(ToolState? state) => state?.Tone == StateTone.Off
-        ? CardTags.Line(true, "Runs WinUtil's undo script: " + _undo.Summary)
-        : CardTags.Line(false, _apply.Summary);
+    public string? Effect(ToolState? state) =>
+        CardTags.Flip(switchOn: state?.Tone != StateTone.Off, applied: state?.Tone == StateTone.Off, _apply.Summary);
 
     public async Task<ToolPreview> InspectAsync(CancellationToken ct)
     {

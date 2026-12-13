@@ -10,7 +10,7 @@ public class CommandReportTests
         { "windows.network-configuration", "ipconfig.exe", new[] { "/all" } },
         { "windows.network-connections", "netstat.exe", new[] { "-a", "-n", "-o" } },
         { "windows.sleep-states", "powercfg.exe", new[] { "/availablesleepstates" } },
-        { "windows.installed-drivers", "driverquery.exe", new[] { "/fo", "list" } },
+        { "windows.installed-drivers", "driverquery.exe", new[] { "/fo", "csv", "/v" } },
         { "macos.network-interfaces", "/sbin/ifconfig", new[] { "-a" } },
         { "macos.dns-configuration", "/usr/sbin/scutil", new[] { "--dns" } },
         { "macos.battery-status", "/usr/bin/pmset", new[] { "-g", "batt" } },
@@ -51,13 +51,19 @@ public class CommandReportTests
         var command = Assert.Single(runner.Ran);
         Assert.Equal(CommandFile(file), command.File);
         Assert.Equal(args, command.Args);
-        Assert.Equal(new[] { "Windows report", "  État : disponible", "    Detail" }, preview.Items.Select(i => i.Label));
+        // A report that reads structure shapes this; the rest show it as it came.
+        if (id is not ("windows.network-configuration" or "windows.sleep-states"))
+        {
+            Assert.Equal(new[] { "Windows report", "  État : disponible", "    Detail" }, preview.Items.Select(i => i.Label));
+            Assert.All(preview.Items, i => Assert.Equal(PreviewKind.Raw, i.Kind));
+        }
+        Assert.Contains(preview.Items, i => i.Label.Contains("Windows report"));
 
         runner.Default = new(0, "Changed since inspection", "");
         var result = await tool.RunAsync(preview, default);
 
         Assert.True(result.Ok);
-        Assert.Equal(preview.Items.Select(i => i.Label), result.Lines);
+        Assert.Equal(preview.Items.Select(CommandReportTool.Line), result.Lines);
         Assert.Single(runner.Ran);
     }
 

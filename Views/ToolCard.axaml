@@ -84,8 +84,12 @@
 
         <StackPanel Grid.Column="1" Classes="toolCopy" VerticalAlignment="Center">
           <TextBlock Classes="toolName" Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource Text}"/>
-          <TextBlock Text="{Binding Summary}" FontSize="12" Classes="muted" TextWrapping="Wrap"/>
-          <TextBlock Classes="effect" Text="{Binding Effect}" IsVisible="{Binding HasEffect}"/>
+          <TextBlock Text="{Binding Summary}" FontSize="12" Classes="muted" TextWrapping="Wrap"
+                     IsVisible="{Binding ShowSummary}"/>
+          <!-- Where the switch is, then what moving it does. -->
+          <TextBlock Classes="effect" IsVisible="{Binding HasEffect}" ToolTip.Tip="{Binding Summary}">
+            <Run Text="{Binding StateLead}" FontWeight="Bold"/><Run Text="{Binding Effect}"/>
+          </TextBlock>
           <ItemsControl ItemsSource="{Binding TagItems}" IsVisible="{Binding HasTags}" Margin="0,3,0,0">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate>
@@ -106,7 +110,7 @@
         <TextBlock Grid.Column="2" Classes="cardStatus" Text="{Binding StatusText}" VerticalAlignment="Center"
                    Margin="14,0,10,0" IsVisible="{Binding IsSwitch}"
                    Classes.on="{Binding State.IsOn}" Classes.partial="{Binding State.IsPartial}"
-                   Classes.unavailable="{Binding State.IsUnavailable}" ToolTip.Tip="{Binding State.Detail}"/>
+                   Classes.unavailable="{Binding State.IsUnavailable}" ToolTip.Tip="{Binding StatusTip}"/>
 
         <Panel Grid.Column="3" VerticalAlignment="Center">
           <ToggleSwitch Classes="cardSwitch" IsVisible="{Binding IsSwitch}"

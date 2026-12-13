@@ -24,6 +24,7 @@ public sealed class UserCachesTool : ITool
     public string IconKey => "IconTrash";
     public string? Warning => "Quit your applications first. Deleting a cache under a running app can make it behave oddly until it is restarted, and browsers will sign you out of some sites.";
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
     {

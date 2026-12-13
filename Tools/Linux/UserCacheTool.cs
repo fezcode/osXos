@@ -21,6 +21,7 @@ public sealed class UserCacheTool : ITool
     public string IconKey => "IconTrash";
     public string? Warning => "Close your applications first. Deleting a cache under a running program can make it misbehave until restarted, and browsers will sign you out of some sites.";
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
     {

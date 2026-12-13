@@ -34,7 +34,8 @@ static class Program
             .UseReactiveUI()
             .AfterSetup(_ =>
             {
-                if (args.Contains("--operation-theatre")) CaptureOperationTheatre();
+                if (args.Contains("--reviews")) CaptureReviewsOnly();
+                else if (args.Contains("--operation-theatre")) CaptureOperationTheatre();
                 else Capture();
             })
             .SetupWithoutStarting();
@@ -217,11 +218,57 @@ static class Program
         Shoot("tool-running", new ToolWindow { DataContext = running }, 660, 580);
         runTool.Release();
 
+        CaptureReviews(services, "review-", 660, 580);
+
         // A blocked preview: the honest "nothing to do here" path.
         var blocked = new ToolWindowViewModel(
             new BlockedStub(), services.OS, alwaysExplain: false);
         Pump();
         Shoot("tool-blocked", new ToolWindow { DataContext = blocked }, 660, 580);
+    }
+
+    /// <summary>
+    /// The reports, and a sweep whose rows can be unticked, on this machine's own
+    /// data. Inspection only: nothing here presses Run.
+    /// </summary>
+    static void CaptureReviews(AppServices services, string prefix, int width, int height)
+    {
+        foreach (var id in new[]
+        {
+            "windows.installed-drivers", "windows.network-connections", "windows.network-configuration",
+            "windows.sleep-states", "windows.developer-caches", "windows.startup-apps", "windows.path-health",
+        })
+        {
+            if (services.Tools.Tools.FirstOrDefault(t => t.Id == id) is not { } real) continue;
+            var vm = new ToolWindowViewModel(real, services.OS, alwaysExplain: false);
+            for (var i = 0; i < 100 && vm.Inspecting; i++) { Thread.Sleep(100); Pump(); }
+            if (id == "windows.developer-caches" && vm.Rows.Count > 1) vm.Rows[1].IsChecked = false;
+            Pump();
+            Shoot(prefix + id.Split('.')[1], new ToolWindow { DataContext = vm }, width, height);
+        }
+    }
+
+    /// <summary>Just the Review stage and the switch cards, in both looks: the quick check after touching either.</summary>
+    static void CaptureReviewsOnly()
+    {
+        var services = new AppServices();
+        foreach (var theme in new[] { "default", "operation-theatre" })
+        {
+            var vm = new MainWindowViewModel(services);
+            ThemeManager.ApplyTheme(ThemeCatalog.FindTheme(theme));
+            ThemeManager.ApplyFont(ThemeCatalog.FindFont("neo-grotesque"));
+            vm.SelectedNav = vm.NavItems.First(n => n.Name.StartsWith("Privacy", StringComparison.Ordinal));
+            var main = new MainWindow { DataContext = vm };
+            Shoot($"cards-{theme}", main, 1180, 1100, close: false);
+            for (var i = 0; i < 30; i++) { Thread.Sleep(100); Pump(); }
+            Shoot($"cards-{theme}", main, 1180, 1100);
+
+            var theatre = theme == "operation-theatre";
+            CaptureReviews(services, $"review-{theme}-", theatre ? 1180 : 660, theatre ? 680 : 580);
+            var big = new ToolWindowViewModel(new BigStub(40000), services.OS, alwaysExplain: false);
+            Pump();
+            Shoot($"review-{theme}-bigsweep", new ToolWindow { DataContext = big }, theatre ? 1180 : 660, theatre ? 680 : 580);
+        }
     }
 
     static void CaptureOperationTheatre()
@@ -410,7 +457,7 @@ static class Program
         public bool NeedsReboot { get; }
         public CardInteraction Interaction => CardInteraction.Switch;
         public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[] { new("Step", "Detail") };
-        public string? Effect(ToolState? state) => _on ? "Turns off: puts Windows back." : "Turns on: sets the values.";
+        public string? Effect(ToolState? state) => _on ? "Switch off: puts Windows back." : "Switch on: sets the values.";
 
         public Task<ToolState> ReadStateAsync(CancellationToken ct) =>
             Task.FromResult(_on ? new ToolState("On", StateTone.On) : new ToolState("Off", StateTone.Off));
@@ -441,6 +488,7 @@ static class Program
         public string IconKey => "IconTrash";
         public string? Warning => "Deleted files do not go to the Recycle Bin. Close any installer that is mid-run first - its working files are in here.";
         public bool IsDestructive => true;
+        public bool PicksItems => true;
 
         public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
         {
@@ -476,6 +524,7 @@ static class Program
         public string IconKey => "IconTrash";
         public string? Warning => "Deleted files do not go to the Recycle Bin.";
         public bool IsDestructive => true;
+        public bool PicksItems => true;
 
         public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
         {

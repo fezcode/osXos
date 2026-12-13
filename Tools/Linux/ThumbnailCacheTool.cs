@@ -21,6 +21,7 @@ public sealed class ThumbnailCacheTool : ITool
     public string IconKey => "IconImage";
     public string? Warning => "Thumbnails are regenerated on demand, so the first browse through a large picture or video folder will be noticeably slower.";
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
     {

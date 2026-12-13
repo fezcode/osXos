@@ -101,6 +101,18 @@ steps in order and stop/report any failure before proceeding:
   `IsReadOnly` (and join `ReadOnlyToolTests.Reports`); one whose run includes another
   tool's whole job must list it in `Covers`, or the batch runs the smaller one after
   and reports its empty result as a failure.
+- A report (`IsReadOnly`) ends at Review, which is titled Report: no Run button and no
+  Result stage, because the list on screen is the report. Its summary is the finding and
+  sits above the list. A `CommandReportTool` that knows its utility's shape overrides
+  `Read` to return headed rows (`PreviewItem.Heading`/`Fact`); parse structure, never
+  the utility's wording, which is in the system's language, and return null to fall
+  back to the raw lines.
+- Review lets rows be unticked only for a tool that sets `PicksItems`, and Run is then
+  handed just the ticked rows. Set it only where the run deletes exactly the rows it is
+  given and does nothing else row-shaped; `ReviewListTests` pins which tools do.
+- A switch card reads "On now. Switch off: ..." — the tool's `Effect` supplies the part
+  after the state and must be plain words, not registry values. The status beside the
+  switch is always On, Off or Partly on.
 - Categories derive from the tools that exist. Never add a "no tools yet" placeholder.
 - Elevation is used by Clear Windows Update Cache, Clean Package Cache on Linux,
   Remove AI Sandbox Accounts, Toggle Process Creation Logging, Toggle App Telemetry (Visual Studio & Browsers), and entries taken from WinUtil (machine-wide registry tweaks, and its scripts,

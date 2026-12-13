@@ -163,7 +163,26 @@ public static class CardTags
         return tags;
     }
 
-    /// <summary>"Turns on: " or "Turns off: " and the text, its first letter capitalised (never lowered: "Game Bar", "WinUtil").</summary>
+    /// <summary>
+    /// What moving the switch does, named by the direction it would move: "Switch
+    /// on: " or "Switch off: " and the text, its first letter capitalised (never
+    /// lowered: "Game Bar", "WinUtil").
+    /// </summary>
     public static string Line(bool turnsOn, string text) =>
-        (turnsOn ? "Turns on: " : "Turns off: ") + (text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text);
+        (turnsOn ? "Switch on: " : "Switch off: ") + (text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text);
+
+    /// <summary>
+    /// The line for a change described by one sentence, as WinUtil's are ("Stops
+    /// Windows from publishing user activities"). Before it is applied that sentence
+    /// is what the flip will do. Once applied it is what is in effect, and the flip
+    /// is the way back - never the same sentence under a switch showing the opposite.
+    /// </summary>
+    public static string Flip(bool switchOn, bool applied, string change)
+    {
+        change = change.Trim();
+        if (change.Length > 0 && !".!?".Contains(change[^1])) change += ".";
+        return applied
+            ? $"In effect: {change} {(switchOn ? "Switch off" : "Switch on")}: puts Windows' own setting back."
+            : Line(!switchOn, change);
+    }
 }

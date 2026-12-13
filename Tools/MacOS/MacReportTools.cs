@@ -34,7 +34,7 @@ public sealed class DnsConfigurationTool : CommandReportTool
     {
         new("Read the resolver configuration", "scutil --dns displays the DNS configuration macOS currently holds. It reads local settings without sending test queries or flushing the DNS cache."),
         new("Inspect scoped resolvers", "VPNs and individual interfaces can have their own DNS servers and search domains. Several resolver entries are normal and do not by themselves indicate a problem."),
-        new("Leave DNS unchanged", "This report does not select a DNS provider or prove that a server is reachable. Review and Result display the same captured configuration."),
+        new("Leave DNS unchanged", "This report does not select a DNS provider or prove that a server is reachable."),
     };
 }
 

@@ -36,7 +36,32 @@ public sealed record ToolStep(string Title, string Detail);
 /// setting to change. <paramref name="Bytes"/> is set only where a size is meaningful,
 /// and drives the reclaimable total.
 /// </summary>
-public sealed record PreviewItem(string Label, string? Detail = null, long? Bytes = null);
+public sealed record PreviewItem(string Label, string? Detail = null, long? Bytes = null)
+{
+    /// <summary>How the row is drawn. Only reports use anything but <see cref="PreviewKind.Row"/>.</summary>
+    public PreviewKind Kind { get; init; }
+
+    /// <summary>A short value for the right-hand column where a size would otherwise go.</summary>
+    public string? Value { get; init; }
+
+    /// <summary>A section title inside a report.</summary>
+    public static PreviewItem Heading(string title) => new(title) { Kind = PreviewKind.Heading };
+
+    /// <summary>A named value: "IPv4 Address" beside "192.168.1.8".</summary>
+    public static PreviewItem Fact(string name, string value) => new(name, value) { Kind = PreviewKind.Fact };
+
+    /// <summary>One line of a utility's own output, kept in a fixed-width face so its columns line up.</summary>
+    public static PreviewItem Raw(string line) => new(line) { Kind = PreviewKind.Raw };
+}
+
+public enum PreviewKind
+{
+    /// <summary>A found item: a title, an optional second line, an optional size.</summary>
+    Row,
+    Heading,
+    Fact,
+    Raw,
+}
 
 /// <summary>How a tool's current state should read at a glance: which colour its pill takes.</summary>
 public enum StateTone
@@ -163,6 +188,13 @@ public interface ITool
     /// marks it with a pill and the All Tools page does not offer it for a batch.
     /// </summary>
     bool IsReadOnly => false;
+
+    /// <summary>
+    /// Whether Review lets the user untick rows. Only a tool whose run acts on
+    /// exactly the rows it is handed, and on nothing else, may say so: an unticked
+    /// row is a promise that it is left alone.
+    /// </summary>
+    bool PicksItems => false;
 
     /// <summary>
     /// Ids of tools whose whole job this one's run already includes. Selecting this

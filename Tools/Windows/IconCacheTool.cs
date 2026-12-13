@@ -106,6 +106,7 @@ public sealed class IconCacheTool : ITool
     public string IconKey => "IconImage";
     public string? Warning => "Windows Explorer will close and restart. Your desktop and taskbar disappear for a second, and any open File Explorer windows are closed.";
     public bool IsDestructive => true;
+    public bool PicksItems => true;
 
     public IReadOnlyList<ToolStep> Steps { get; } = new ToolStep[]
     {

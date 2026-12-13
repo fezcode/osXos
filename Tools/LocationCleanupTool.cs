@@ -52,6 +52,7 @@ public sealed class LocationCleanupTool : ITool
     public string IconKey => _job.IconKey;
     public string? Warning => _job.Warning;
     public bool IsDestructive => true;
+    public bool PicksItems => true;
     public IReadOnlyList<ToolStep> Steps => _job.Steps;
 
     /// <summary>The map this tool works from on these roots. Public for the tests.</summary>

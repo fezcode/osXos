@@ -209,10 +209,10 @@
         <TextBlock Text="EXPLAIN" Classes="stageLabel on" VerticalAlignment="Center"/>
         <Rectangle Classes="stageBar" Classes.on="{Binding ReviewDotActive}" VerticalAlignment="Center"/>
         <Ellipse Classes="stageDot" Classes.on="{Binding ReviewDotActive}"/>
-        <TextBlock Text="REVIEW" Classes="stageLabel" Classes.on="{Binding ReviewDotActive}" VerticalAlignment="Center"/>
-        <Rectangle Classes="stageBar" Classes.on="{Binding ResultDotActive}" VerticalAlignment="Center"/>
-        <Ellipse Classes="stageDot" Classes.on="{Binding ResultDotActive}"/>
-        <TextBlock Text="RESULT" Classes="stageLabel" Classes.on="{Binding ResultDotActive}" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding ReviewStageUpper}" Classes="stageLabel" Classes.on="{Binding ReviewDotActive}" VerticalAlignment="Center"/>
+        <Rectangle Classes="stageBar" Classes.on="{Binding ResultDotActive}" VerticalAlignment="Center" IsVisible="{Binding ShowRun}"/>
+        <Ellipse Classes="stageDot" Classes.on="{Binding ResultDotActive}" IsVisible="{Binding ShowRun}"/>
+        <TextBlock Text="RESULT" Classes="stageLabel" Classes.on="{Binding ResultDotActive}" VerticalAlignment="Center" IsVisible="{Binding ShowRun}"/>
       </StackPanel>
     </Border>
 
@@ -224,10 +224,10 @@
       </Border>
       <Border Grid.Column="1" Classes="stageCell" Classes.current="{Binding IsReview}">
         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <TextBlock Text="02" Classes="theatreMicro"/><TextBlock Text="Review" FontSize="13"/>
+          <TextBlock Text="02" Classes="theatreMicro"/><TextBlock Text="{Binding ReviewStageName}" FontSize="13"/>
         </StackPanel>
       </Border>
-      <Border Grid.Column="2" Classes="stageCell" Classes.current="{Binding IsResult}">
+      <Border Grid.Column="2" Classes="stageCell" Classes.current="{Binding IsResult}" IsVisible="{Binding ShowRun}">
         <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
           <TextBlock Text="03" Classes="theatreMicro"/><TextBlock Text="Result" FontSize="13"/>
         </StackPanel>
@@ -283,7 +283,7 @@
       </Grid>
 
       <!-- ===== REVIEW ===== -->
-      <Grid IsVisible="{Binding IsReview}" RowDefinitions="Auto,Auto,Auto,*,Auto">
+      <Grid IsVisible="{Binding IsReview}" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
         <!-- Warning, for anything that restarts the shell or cannot be undone -->
         <Border Grid.Row="0" IsVisible="{Binding HasWarning}"
@@ -329,17 +329,33 @@
           </Grid>
         </Border>
 
+        <!-- A report leads with what it found. The same sentence sits under the
+             list for a tool that acts, where it reads as what Run is about to do. -->
+        <TextBlock Grid.Row="3" Text="{Binding PreviewSummary}" FontSize="13" FontWeight="SemiBold"
+                   Foreground="{DynamicResource Text}" TextWrapping="Wrap" LineHeight="19"
+                   Margin="2,0,2,12" IsVisible="{Binding SummaryOnTop}"/>
+
         <!-- What was found -->
-        <Border Grid.Row="3" IsVisible="{Binding !HasBlocker}"
+        <Border Grid.Row="4" IsVisible="{Binding !HasBlocker}"
                 Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}"
                 BorderThickness="1" CornerRadius="{DynamicResource CornerRadius8}" ClipToBounds="True">
           <Grid RowDefinitions="Auto,*">
-            <Border Grid.Row="0" Background="{DynamicResource SurfaceHover}" Padding="13,8"
+            <Border Grid.Row="0" Background="{DynamicResource SurfaceHover}" Padding="13,6,8,6"
                     BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Text="FOUND ON THIS MACHINE" Classes="eyebrow" VerticalAlignment="Center"/>
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto" MinHeight="28">
+                <TextBlock Text="{Binding ListTitle}" Classes="eyebrow" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1" Text="Inspecting..." FontSize="11" Classes="dim"
-                           IsVisible="{Binding Inspecting}" VerticalAlignment="Center"/>
+                           IsVisible="{Binding Inspecting}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <!-- All and None act on the rows the filter is showing, so "filter,
+                     then None" unticks one kind of thing in a list of thousands. -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                            IsVisible="{Binding PicksItems}" IsEnabled="{Binding !Running}">
+                  <Button Classes="Ghost" Content="All" FontSize="11" Padding="8,4" Click="OnTickAll"/>
+                  <Button Classes="Ghost" Content="None" FontSize="11" Padding="8,4" Click="OnTickNone"/>
+                </StackPanel>
+                <TextBox Grid.Column="3" Text="{Binding Filter}" Watermark="Filter" Width="170"
+                         FontSize="11.5" Padding="9,4" MinHeight="26" Margin="6,0,0,0"
+                         VerticalAlignment="Center" IsVisible="{Binding ShowFilter}"/>
               </Grid>
             </Border>
 
@@ -348,13 +364,21 @@
                  fixed height for the same reason - a virtualizing panel can only
                  estimate the scroll extent if the rows agree on a size, and wrapping
                  text made the scrollbar jump as it scrolled. Long paths are trimmed
-                 rather than wrapped. -->
+                 rather than wrapped.
+
+                 The scrollbar is drawn over the list, not beside it, so every row
+                 keeps 18px clear on the right. Without that it sat on the sizes. -->
             <ListBox Grid.Row="1" Classes="plain" ItemsSource="{Binding Rows}"
-                     Margin="13,9,13,11">
+                     Margin="13,9,2,11" IsEnabled="{Binding !Running}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PreviewRow">
-                  <Grid ColumnDefinitions="*,Auto" Height="38">
-                    <StackPanel Spacing="1" VerticalAlignment="Center">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Height="{Binding Height}" Margin="0,0,18,0"
+                        Background="Transparent" Tapped="OnRowTapped">
+                    <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}" IsVisible="{Binding CanPick}"
+                              MinWidth="0" Padding="0" Margin="0,0,10,0" VerticalAlignment="Center"/>
+
+                    <!-- A found item -->
+                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center" IsVisible="{Binding IsItem}">
                       <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="SemiBold"
                                  Foreground="{DynamicResource Text}"
                                  TextTrimming="CharacterEllipsis"/>
@@ -362,7 +386,32 @@
                                  IsVisible="{Binding HasDetail}"
                                  TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="11"
+
+                    <!-- A section of a report -->
+                    <Border Grid.Column="1" Grid.ColumnSpan="2" IsVisible="{Binding IsHeading}"
+                            BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                            VerticalAlignment="Bottom" Padding="0,0,0,5">
+                      <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="Bold"
+                                 Foreground="{DynamicResource Cyan}" TextTrimming="CharacterEllipsis"/>
+                    </Border>
+
+                    <!-- A named value -->
+                    <Grid Grid.Column="1" ColumnDefinitions="210,*" IsVisible="{Binding IsFact}"
+                          VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Label}" FontSize="12" Classes="muted"
+                                 TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="12"
+                                 Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding Detail}"/>
+                    </Grid>
+
+                    <!-- A line of a utility's own output: fixed-width, so its columns line up -->
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11.5" Classes="mono"
+                               Foreground="{DynamicResource Text}" IsVisible="{Binding IsRaw}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Label}"/>
+
+                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="11"
                                Classes="mono muted" IsVisible="{Binding HasSize}"
                                VerticalAlignment="Center" Margin="14,0,0,0"/>
                   </Grid>
@@ -375,7 +424,7 @@
         <!-- The summary line becomes the progress readout while the tool runs.
              Deleting 40,000 files with nothing on screen is indistinguishable from
              a hang, which is exactly what it looked like. -->
-        <Panel Grid.Row="4" Margin="2,11,0,0" IsVisible="{Binding !HasBlocker}">
+        <Panel Grid.Row="5" Margin="2,11,0,0" IsVisible="{Binding SummaryBelow}">
           <TextBlock Text="{Binding PreviewSummary}" FontSize="12" Classes="muted"
                      TextWrapping="Wrap" IsVisible="{Binding !Running}"/>
 
@@ -459,13 +508,27 @@
         </Button>
 
         <!-- Review -->
-        <Button Classes="Ghost" Content="Cancel" Command="{Binding CloseCommand}"
+        <Button x:Name="CopyButton" Classes="Ghost" Content="Copy report" Click="OnCopyReport">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="IsReview"/>
+              <Binding Path="ShowCopy"/>
+            </MultiBinding>
+          </Button.IsVisible>
+        </Button>
+        <Button Classes="Ghost" Content="{Binding DismissLabel}" Command="{Binding CloseCommand}"
                 IsVisible="{Binding IsReview}" IsCancel="True"/>
         <Button Content="{Binding RunLabel}" Command="{Binding RunCommand}"
                 Classes.Danger="{Binding IsDestructive}"
                 Classes.Accent="{Binding !IsDestructive}"
-                IsVisible="{Binding IsReview}" IsEnabled="{Binding CanRun}"
-                IsDefault="True"/>
+                IsEnabled="{Binding CanRun}" IsDefault="True">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="IsReview"/>
+              <Binding Path="ShowRun"/>
+            </MultiBinding>
+          </Button.IsVisible>
+        </Button>
 
         <!-- Result -->
         <Button Classes="Accent" Content="Close" Command="{Binding CloseCommand}"

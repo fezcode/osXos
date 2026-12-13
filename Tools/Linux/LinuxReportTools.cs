@@ -15,7 +15,7 @@ public sealed class NetworkInterfacesTool : CommandReportTool
     {
         new("Read interface addresses", "ip address show lists IPv4 and IPv6 addresses for interfaces visible to this session, including loopback and virtual interfaces. It sends no connectivity probes."),
         new("Inspect interface state", "Review the interface flags, link state and address scopes. The report does not include DNS configuration or prove that the internet is reachable."),
-        new("Change nothing", "No addresses, routes or connections are modified. Result repeats the snapshot shown in Review."),
+        new("Change nothing", "No addresses, routes or connections are modified."),
     };
 }
 

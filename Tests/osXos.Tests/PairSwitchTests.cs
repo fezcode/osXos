@@ -67,7 +67,9 @@ public class PairSwitchTests
 
         Assert.Empty(apply.Calls);
         Assert.Equal(new[] { "inspect", "run:preview of windows.winutil-store-search-undo" }, undo.Calls);
-        Assert.StartsWith("Turns on: ", pair.Effect(await pair.ReadStateAsync(default)));
+        var line = pair.Effect(await pair.ReadStateAsync(default))!;
+        Assert.StartsWith("In effect: ", line);
+        Assert.EndsWith("Switch on: puts Windows' own setting back.", line);
     }
 
     [Fact]

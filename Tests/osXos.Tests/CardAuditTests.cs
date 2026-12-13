@@ -156,12 +156,37 @@ public class CardAuditTests
     public async Task A_registry_tweak_effect_names_the_direction()
     {
         var copilot = All().Single(t => t.Id == "windows.copilot-off");
-        Assert.StartsWith("Turns off: ", copilot.Effect(await StateOf(copilot)));
+        Assert.StartsWith("Switch off: ", copilot.Effect(await StateOf(copilot)));
 
         var registry = new FakeRegistry();
         foreach (var v in OsXosTweaks.Copilot.Values) registry.Set(v.Hive, v.KeyPath, v.Name, int.Parse(v.Value));
         var applied = TestCatalog.Windows(registry: registry).Single(t => t.Id == "windows.copilot-off");
-        Assert.StartsWith("Turns on: ", applied.Effect(await StateOf(applied)));
+        Assert.StartsWith("Switch on: ", applied.Effect(await StateOf(applied)));
+    }
+
+    /// <summary>
+    /// A WinUtil tweak's one sentence describes the change, not the switch. Under a
+    /// switch that is on it has to read as what switching off will do, and under one
+    /// that is off as what is in effect - and never name a registry value.
+    /// </summary>
+    [Fact]
+    public async Task A_WinUtil_tweak_says_which_way_the_switch_goes_in_plain_words()
+    {
+        var tweak = WinUtilTweaks.All.First(t => !t.IsPreference && t.Values.Count > 0);
+        var id = "windows." + tweak.Slug;
+
+        var fresh = All().Single(t => t.Id == id);
+        Assert.Equal(CardTags.Line(false, tweak.Summary.Trim().TrimEnd('.') + "."), fresh.Effect(await StateOf(fresh)));
+
+        var registry = new FakeRegistry();
+        foreach (var v in tweak.Values) registry.Set(v.Hive, v.KeyPath, v.Name, v.Value);
+        var applied = TestCatalog.Windows(registry: registry).Single(t => t.Id == id);
+        if ((await StateOf(applied))?.Tone != StateTone.Off) return; // A value kind the fake cannot hold.
+
+        var line = applied.Effect(await StateOf(applied))!;
+        Assert.StartsWith("In effect: " + tweak.Summary.Trim(), line);
+        Assert.EndsWith("Switch on: puts Windows' own setting back.", line);
+        Assert.DoesNotContain(tweak.Values[0].Name + " =", line);
     }
 
     [Fact]
@@ -188,23 +213,25 @@ public class CardAuditTests
     }
 
     [Fact]
-    public async Task A_winutil_tweak_line_names_its_values_and_keeps_capitals()
+    public async Task A_winutil_tweak_line_is_its_summary_not_its_registry_values()
     {
         var delivery = All().Single(t => t.Id == "windows.tweak-delivery-optimization");
         var line = delivery.Effect(await StateOf(delivery))!;
-        Assert.Contains("DODownloadMode", line);
+        Assert.DoesNotContain("DODownloadMode", line);
         Assert.DoesNotContain("WinUtil's values", line);
+        Assert.Contains(delivery.Summary.TrimEnd('.'), line);
 
         var dvr = All().Single(t => t.Id == "windows.game-dvr-off");
         Assert.Contains("Game Bar", dvr.Effect(await StateOf(dvr)));
     }
 
+    /// <summary>The card no longer shows a switch's summary above this line, so the line carries it.</summary>
     [Fact]
-    public async Task A_winutil_script_switch_says_what_it_changes_rather_than_repeating_its_summary()
+    public async Task A_winutil_script_switch_says_what_it_does_in_its_own_sentence()
     {
         var ipv6 = All().Single(t => t.Id == "windows.winutil-ipv6");
         var line = ipv6.Effect(await StateOf(ipv6))!;
-        Assert.DoesNotContain(ipv6.Summary, line);
-        Assert.Matches("registry value|service|script", line);
+        Assert.Matches("^Switch (on|off): ", line);
+        Assert.Contains(ipv6.Summary.TrimEnd('.'), line);
     }
 }

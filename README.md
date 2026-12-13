@@ -101,7 +101,7 @@ All eight categories, 149 tools — thirty-nine of osXos's own, twelve tweaks of
 | System | Toggle Process Creation Logging | Records every process start, with its full command line, as event 4688 in the Security log: the Process Creation audit subcategory plus `ProcessCreationIncludeCmdLine_Enabled`, and a 100 MB log if it is smaller — **needs administrator rights**. Flip again to turn it off |
 | System | Startup Apps Report | Both `Run` keys and both Startup folders, each marked enabled or disabled the way Task Manager records it — **read-only** |
 | System | Sleep States Report | Available sleep and hibernation states, with Windows' reasons for unavailable modes — **read-only** |
-| System | Installed Drivers Report | Local driver modules and properties from `driverquery /fo list`; does not install or update drivers — **read-only** |
+| System | Installed Drivers Report | Local driver modules and properties from `driverquery /fo csv /v`; does not install or update drivers — **read-only** |
 | System | Installed Apps Report | Every program in Settings → Apps, from the same uninstall keys, biggest first, with version, publisher and install date — **read-only** |
 | System | Disk Usage Report | Every folder in your home with its size, the biggest folders inside the biggest ones, and `AppData` marked as managed by apps — **read-only** |
 | Gaming | **Toggle Game Boost** | A windowless keeper, started now and at every sign-in, that spots games from your Steam, Epic, GOG, Ubisoft Connect, EA and Xbox libraries, raises them to Above Normal and lowers browsers, cloud sync, Slack and launcher helpers to Below Normal until they exit. Never Discord, Teams or Zoom; never a priority you set yourself; only ever priority. Run it twice to undo |
